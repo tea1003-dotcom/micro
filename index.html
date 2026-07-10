@@ -1,1238 +1,801 @@
-import React, { useState, useEffect, useRef } from 'react';
-
-// Custom Inline SVGs for High Fidelity Visuals without external dependencies
-const ParameciumSVG = ({ className }) => (
-  <svg viewBox="0 0 100 60" className={className} fill="none" xmlns="http://www.w3.org/2000/svg">
-    {/* Paramecium Body */}
-    <path d="M10,30 C15,10 40,5 70,15 C90,25 95,35 85,45 C75,55 50,55 25,50 C12,47 5,40 10,30 Z" fill="#93C5FD" stroke="#2563EB" strokeWidth="2" strokeDasharray="1,1" />
-    {/* Nucleus */}
-    <ellipse cx="45" cy="30" rx="12" ry="7" fill="#1E3A8A" opacity="0.8" />
-    <circle cx="58" cy="28" r="3" fill="#60A5FA" />
-    {/* Contractile vacuoles */}
-    <circle cx="25" cy="32" r="5" stroke="#1D4ED8" strokeWidth="1" />
-    <line x1="25" y1="27" x2="25" y2="37" stroke="#1D4ED8" strokeWidth="1" />
-    <line x1="20" y1="32" x2="30" y2="32" stroke="#1D4ED8" strokeWidth="1" />
-    <circle cx="75" cy="28" r="4" stroke="#1D4ED8" strokeWidth="1" />
-    {/* Cilia around the body */}
-    <path d="M10,25 L7,24 M12,18 L9,15 M18,13 L16,9 M27,9 L26,5 M38,7 L38,3 M49,9 L50,5 M61,11 L63,7 M71,15 L74,11 M80,21 L84,18 M86,28 L90,27 M88,35 L92,36 M82,42 L85,46 M74,48 L77,52 M64,51 L66,55 M53,52 L54,56 M41,51 L41,55 M30,49 L29,53 M21,46 L18,49 M14,41 L11,43 M9,34 L5,34" stroke="#2563EB" strokeWidth="1.5" strokeLinecap="round" />
-  </svg>
-);
-
-const GrasshopperSVG = ({ className }) => (
-  <svg viewBox="0 0 120 80" className={className} fill="none" xmlns="http://www.w3.org/2000/svg">
-    {/* Abdomen */}
-    <path d="M20,40 C20,30 80,25 95,35 C100,38 100,45 90,48 C75,52 30,50 20,40 Z" fill="#A7F3D0" stroke="#059669" strokeWidth="2" />
-    <path d="M30,35 L30,47 M42,33 L42,49 M54,32 L54,50 M66,32 L66,50 M78,33 L78,48 M90,36 L90,45" stroke="#059669" strokeWidth="1" />
-    {/* Head & Antennae */}
-    <circle cx="18" cy="38" r="10" fill="#34D399" stroke="#059669" strokeWidth="2" />
-    <circle cx="15" cy="35" r="3" fill="#065F46" /> {/* Eye */}
-    <path d="M12,30 C5,20 2,10 5,5" stroke="#059669" strokeWidth="1.5" strokeLinecap="round" />
-    <path d="M10,29 C2,22 -2,15 0,8" stroke="#059669" strokeWidth="1.5" strokeLinecap="round" />
-    {/* Legs */}
-    {/* Large jump leg */}
-    <path d="M75,38 L95,15 L105,45" stroke="#047857" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-    {/* Other legs */}
-    <path d="M35,42 L40,58 L48,65" stroke="#047857" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-    <path d="M22,42 L20,55 L25,62" stroke="#047857" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-    {/* Wing */}
-    <path d="M35,33 C50,23 85,25 98,38 C80,38 50,37 35,33 Z" fill="#D1FAE5" stroke="#10B981" strokeWidth="1.5" opacity="0.9" />
-  </svg>
-);
-
-const MicroscopeOutlineSVG = ({ className, isCompound }) => (
-  <svg viewBox="0 0 100 120" className={className} fill="none" xmlns="http://www.w3.org/2000/svg">
-    {isCompound ? (
-      <>
-        {/* Compound Microscope body */}
-        <rect x="42" y="10" width="16" height="35" rx="3" fill="#E2E8F0" stroke="#475569" strokeWidth="2" />
-        <line x1="50" y1="10" x2="50" y2="5" stroke="#475569" strokeWidth="2" />
-        {/* Ocular */}
-        <rect x="44" y="2" width="12" height="8" fill="#1E293B" stroke="#475569" strokeWidth="2" />
-        {/* Revolving nosepiece & Objectives */}
-        <path d="M38,45 L62,45 L58,52 L42,52 Z" fill="#64748B" stroke="#475569" strokeWidth="2" />
-        <rect x="41" y="52" width="6" height="12" fill="#334155" />
-        <rect x="53" y="52" width="8" height="18" fill="#0F172A" stroke="#475569" strokeWidth="1.5" /> {/* Active objective */}
-        {/* Arm / Stand */}
-        <path d="M58,35 C75,35 78,80 65,95" stroke="#475569" strokeWidth="4" strokeLinecap="round" fill="none" />
-        {/* Stage */}
-        <rect x="25" y="70" width="45" height="5" fill="#1E293B" rx="1" />
-        {/* Knobs */}
-        <circle cx="70" cy="55" r="7" fill="#64748B" stroke="#475569" strokeWidth="1.5" /> {/* Coarse */}
-        <circle cx="70" cy="55" r="3" fill="#334155" /> {/* Fine */}
-        {/* Base */}
-        <path d="M30,105 L70,105 L75,115 L25,115 Z" fill="#334155" stroke="#475569" strokeWidth="2" />
-        {/* Light */}
-        <circle cx="50" cy="95" r="6" fill="#FBBF24" />
-      </>
-    ) : (
-      <>
-        {/* Dissecting Microscope body */}
-        {/* Dual Oculars */}
-        <rect x="38" y="5" width="10" height="12" fill="#1E293B" stroke="#475569" strokeWidth="1.5" />
-        <rect x="52" y="5" width="10" height="12" fill="#1E293B" stroke="#475569" strokeWidth="1.5" />
-        <rect x="36" y="17" width="28" height="10" rx="2" fill="#E2E8F0" stroke="#475569" strokeWidth="2" />
-        {/* Main body body */}
-        <rect x="44" y="27" width="12" height="25" fill="#CBD5E1" stroke="#475569" strokeWidth="2" />
-        {/* Stand pillar */}
-        <rect x="62" y="25" width="6" height="70" fill="#94A3B8" />
-        {/* Focus knob */}
-        <circle cx="65" cy="50" r="6" fill="#475569" />
-        {/* Stage base */}
-        <rect x="25" y="90" width="45" height="6" fill="#F1F5F9" stroke="#475569" strokeWidth="2" />
-        <ellipse cx="45" cy="90" rx="12" ry="3" fill="#E2E8F0" />
-        <path d="M25,96 L75,96 L75,108 L25,108 Z" fill="#475569" />
-      </>
-    )}
-  </svg>
-);
-
-export default function App() {
-  const [activeTab, setActiveTab] = useState('sandbox'); // sandbox, quiz, cheatsheet
-
-  // Sandbox State
-  const [microscopeType, setMicroscopeType] = useState('compound'); // compound, dissecting
-  const [ocularMag, setOcularMag] = useState(10); // 10X or 15X Ocular
-  const [magLevel, setMagLevel] = useState('low'); // low, high (10X or 40X)
-  const [slidePos, setSlidePos] = useState({ x: 0, y: 0 }); // offset in pixels
-  const [focus, setFocus] = useState(30); // 0 to 100, perfect focus is 50
-  const [brightness, setBrightness] = useState(50); // 0 to 100, perfect is 50-70 depending on mag
-  const [isCracked, setIsCracked] = useState(false);
-  const [sandboxMessage, setSandboxMessage] = useState({ text: '試著用滑鼠拖曳左邊載物臺上的玻片，看看右邊視野會如何移動！', type: 'info' });
-  const [sandboxMission, setSandboxMission] = useState(1); // 1: Center target, 2: Switch to High power & focus & adjust light
-  const [hasCompletedMission1, setHasCompletedMission1] = useState(false);
-  const [hasCompletedMission2, setHasCompletedMission2] = useState(false);
-
-  // Quiz State
-  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
-  const [selectedAnswers, setSelectedAnswers] = useState({}); // { questionIndex: optionIndex }
-  const [showExplanation, setShowExplanation] = useState(false);
-  const [quizFinished, setQuizFinished] = useState(false);
-  const [misconceptionStats, setMisconceptionStats] = useState({});
-
-  // Dynamic Mag Calculation
-  const objectiveMag = magLevel === 'low' ? 10 : 40;
-  const totalMagnification = ocularMag * objectiveMag;
-
-  // Questions Database focusing on common 9th Grade Bio Misconceptions
-  const questions = [
-    {
-      id: 1,
-      category: '鏡頭與倍率關係',
-      title: '基礎計算與觀念：顯微鏡總放大倍率算式',
-      question: '如果一架複式顯微鏡的「目鏡」倍率為 15 倍（15X），「物鏡」倍率為 40 倍（40X），則此時透過目鏡觀察標本時，影像被放大了多少倍？',
-      options: [
-        '55 倍（相加）',
-        '2.6 倍（相除）',
-        '600 倍（相乘）',
-        '400 倍（只看物鏡）'
-      ],
-      correctIndex: 2,
-      explanation: '💡 記住這個最基本的黃金公式：【顯微鏡總放大倍率 = 目鏡倍率 × 物鏡倍率】！所以是 15 × 40 = 600 倍。考試時千萬別把兩個鏡頭的倍率拿去「相加」哦！'
-    },
-    {
-      id: 2,
-      category: '鏡頭與倍率關係',
-      title: '迷思點：高倍鏡頭的長度規律',
-      question: '國三的小明在進行複式顯微鏡複習時，想要將低倍鏡轉換為高倍鏡觀察。為了達到最高的放大倍率，他應該選擇哪一種鏡頭組合？',
-      options: [
-        '長度最長的目鏡 ＋ 長度最長的物鏡',
-        '長度最長的目鏡 ＋ 長度最短的物鏡',
-        '長度最短的目鏡 ＋ 長度最長的物鏡',
-        '長度最短的目鏡 ＋ 長度最短的物鏡'
-      ],
-      correctIndex: 2,
-      explanation: '💡 這是會考超經典考題！【目鏡：越短倍率越高】；【物鏡：越長倍率越高】。因此要達到最高倍率，要選「最短的目鏡（例如15X比10X更短）」與「最長的物鏡（例如40X比10X更長）」。千萬不要把兩種鏡頭的長度與倍率關係記反囉！'
-    },
-    {
-      id: 3,
-      category: '視野亮度與調整',
-      title: '迷思點：高倍鏡下的視野變化',
-      question: '當我們將複式顯微鏡從低倍鏡（如 100 倍）轉換為高倍鏡（如 400 倍）後，視野內的「細胞數目」與「視野亮度」會如何變化？若視野太暗，應如何調整？',
-      options: [
-        '細胞數變多、視野變亮；應調小光圈',
-        '細胞數變少、視野變暗；應調大光圈或改用凹面鏡',
-        '細胞數變多、視野變暗；應調大光圈或改用平面鏡',
-        '細胞數變少、視野變亮；應調小光圈或改用凹面鏡'
-      ],
-      correctIndex: 1,
-      explanation: '💡 放大倍率越高，進光量與進光面積越窄，所以【細胞數量變少（但變大）】、【視野變暗、範圍變窄】。因為視野變暗，必須使用「較大光圈」或將反光鏡改用「凹面鏡」來匯聚光線，使視野變亮！'
-    },
-    {
-      id: 4,
-      category: '移動方向判斷',
-      title: '迷思點：複式顯微鏡的成像與移動',
-      question: '使用「複式顯微鏡」觀察水中的草履蟲，發現草履蟲游到了視野的「左上方」，快要看不到了。請問小明應該將玻片標本朝哪一個方向移動，才能將牠移回視野中央？',
-      options: [
-        '右下方',
-        '左上方',
-        '右上方',
-        '左下方'
-      ],
-      correctIndex: 1,
-      explanation: '💡 複式顯微鏡的成像為【上下顛倒、左右相反】的倒立實像。在移動玻片時，口訣是：「影像偏哪裡，玻片就往哪裡移動！」因為影像在左上方，代表實際物體偏向右下方，所以要將玻片往「左上方」移動，影像才會往右下方走，進而回到視野中央。'
-    },
-    {
-      id: 5,
-      category: '移動方向判斷',
-      title: '迷思點：解剖顯微鏡的成像與移動',
-      question: '承上題，若改用「解剖顯微鏡」觀察果蠅的複眼，發現影像偏在視野的「左上方」。若想將果蠅移回視野正中央，玻片標本應朝哪一個方向移動？',
-      options: [
-        '左上方',
-        '右下方',
-        '右上方',
-        '左下方'
-      ],
-      correctIndex: 1,
-      explanation: '💡 解剖顯微鏡的成像為【正立、方向相同】的影像。移動時和一般日常生活視覺完全一樣。當你看到東西偏向左上方，要把它帶回中央，就像是在桌上把東西往「右下方」拉。請注意解剖顯微鏡「不適用」偏哪裡移哪裡的複式口訣喔！'
-    },
-    {
-      id: 6,
-      category: '操作安全與細節',
-      title: '迷思點：高倍鏡調節輪的使用禁忌',
-      question: '在複式顯微鏡的高倍鏡觀察下，如果發現影像不夠清晰，應該調整顯微鏡的哪一個構造？為什麼？',
-      options: [
-        '旋轉粗調節輪，因為移動幅度大可以快速對焦',
-        '旋轉細調節輪，因為此時物鏡距離玻片極近，使用粗調節輪容易壓碎玻片',
-        '旋轉光圈，因為光圈大小會直接改變影像的焦距',
-        '旋轉物鏡，直接用手微幅撥動物鏡直到變清晰為止'
-      ],
-      correctIndex: 1,
-      explanation: '💡 【極重要安全觀念】高倍物鏡非常長，距離玻片標本的距離（工作距離）極短。如果此時轉動「粗調節輪」，很容易因為動作過大導致物鏡與蓋玻片猛烈碰撞，壓碎玻片並刮傷昂貴的物鏡。所以高倍鏡下【只能使用細調節輪】微幅調焦！'
-    },
-    {
-      id: 7,
-      category: '玻片製作與染色',
-      title: '迷思點：染色劑作用的真實對象',
-      question: '製作洋蔥表皮細胞玻片時，常會滴加「亞甲藍液」或「碘液」。請問這項操作最主要的目的是什麼？',
-      options: [
-        '將整顆細胞染成藍色或黃褐色，方便辨識細胞的輪廓',
-        '將細胞核染上顏色（深藍色或紅褐色），以便清楚觀察細胞核',
-        '殺死細胞，防止細胞在觀察過程中不斷蠕動變形',
-        '提供洋蔥表皮細胞養分，使其能維持活性以供觀察'
-      ],
-      correctIndex: 1,
-      explanation: '💡 染色劑（如亞甲藍液、碘液）最主要的作用是針對【細胞核】進行染色。細胞核內含有酸性物質，容易與鹼性染色劑結合而著色，使其在顯微鏡下與近乎透明的細胞質區分開來。並不是為了染整顆細胞，更不是為了提供營養喔！'
-    },
-    {
-      id: 8,
-      category: '玻片製作與染色',
-      title: '迷思點：蓋玻片防氣泡技巧',
-      question: '蓋上蓋玻片時，若不小心產生大量氣泡，會嚴重阻礙觀察。下列關於蓋玻片的操作，何者最能有效預防氣泡產生？',
-      options: [
-        '將蓋玻片水平直接從上方放落，速度越快越好',
-        '使蓋玻片與載玻片呈45度角，接觸水滴邊緣後再輕輕放下；若有氣泡可用筆尖輕敲',
-        '蓋上後，用吸水紙用力壓平蓋玻片，將氣泡強行擠出',
-        '在玻片上滴入大量的生理食鹽水，利用水壓自然消除氣泡'
-      ],
-      correctIndex: 1,
-      explanation: '💡 蓋玻片標準操作：【以 45 度角斜放】，先讓蓋玻片的一側接觸到載玻片上的水滴邊緣，再慢慢放下，讓水藉由毛細現象均勻散開以排出空氣。若仍有微小氣泡，可以用鉛筆尖、解剖針等工具【輕敲蓋玻片】將氣泡趕出。'
-    },
-    {
-      id: 9,
-      category: '構造與功能對應',
-      title: '迷思點：反光鏡平面與凹面的選擇',
-      question: '如果學校實驗室的光線較為昏暗，在使用沒有內建光源、而是使用反光鏡的複式顯微鏡時，小華應該如何調整反光鏡與光圈？',
-      options: [
-        '使用平面鏡、調小光圈，以集中微弱的光線',
-        '使用凹面鏡、調大光圈，以匯聚並增加進光量',
-        '使用平面鏡、調大光圈，以獲得最大視野範圍',
-        '使用凹面鏡、調小光圈，避免光線過於刺眼'
-      ],
-      correctIndex: 1,
-      explanation: '💡 複式顯微鏡的反光鏡有兩面：【平面鏡】反射一般強度的光線；【凹面鏡】具備凹透鏡般的會聚光線功能，可在光線不足時聚集更多光線。因此在昏暗環境中，應選用【凹面鏡 ＋ 大光圈】以提升視野亮度。'
-    },
-    {
-      id: 10,
-      category: '構造與功能對應',
-      title: '迷思點：顯微鏡標本的物理限制',
-      question: '小華想知道十元硬幣上的花紋細節，直接將硬幣放在複式顯微鏡的載物臺上，並打開最亮的光源。結果發現鏡頭下是一片黑暗，什麼也看不到。這最可能是因為什麼原因？',
-      options: [
-        '硬幣沒有用亞甲藍液染色',
-        '硬幣太厚，光線無法穿透，而複式顯微鏡的光源是由下往上穿透標本的',
-        '複式顯微鏡的倍率不夠高，看不起硬幣的金屬晶格',
-        '硬幣表面太亮，產生鏡面反射把光線全部彈開了'
-      ],
-      correctIndex: 1,
-      explanation: '💡 【關鍵觀念】複式顯微鏡的標本必須符合【薄而透光】。因為複式顯微鏡的光路是從載物台下方的光源往上照，穿透玻片與標本，最後進入物鏡。十元硬幣是不透光的金屬，光線被完全阻擋，因此一片漆黑。要觀察這種不透光或立體結構的物體，應該使用【解剖顯微鏡】（其光源是由上方或斜上方往下照，反射成像）。'
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>顯微鏡操作與倍率終結者 - 國中會考總複習</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style>
+    /* 微調原生滑塊樣式 */
+    input[type="range"]::-webkit-slider-thumb {
+      background: #4f46e5;
     }
-  ];
+    .fade-in {
+      animation: fadeIn 0.3s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800 font-sans">
 
-  // Draggable slide effect simulation
-  const handleSlideDrag = (e, stageRef) => {
-    if (isCracked) return;
-    const rect = stageRef.current.getBoundingClientRect();
-    const x = e.clientX - rect.left - rect.width / 2;
-    const y = e.clientY - rect.top - rect.height / 2;
-    
-    // Constraint within stage boundaries
-    const bound = 60;
-    const boundedX = Math.max(-bound, Math.min(bound, x));
-    const boundedY = Math.max(-bound, Math.min(bound, y));
-    
-    setSlidePos({ x: boundedX, y: boundedY });
-  };
+  <header class="bg-gradient-to-r from-indigo-700 via-purple-700 to-pink-700 text-white py-6 px-4 shadow-md">
+    <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+      <div>
+        <span class="bg-pink-500 text-xs font-bold uppercase px-2.5 py-1 rounded-full text-white shadow-sm">九年級會考必勝</span>
+        <h1 class="text-2xl md:text-3xl font-extrabold mt-1 tracking-wider">顯微鏡操作與倍率終結者</h1>
+        <p class="text-purple-100 text-sm mt-1">透過真實模擬與迷思檢測，一次釐清「放大倍率 = 目鏡 × 物鏡」與高低倍鏡所有變化！</p>
+      </div>
+      <div class="flex bg-white/10 p-1.5 rounded-xl backdrop-blur-sm border border-white/10">
+        <button id="btn-sandbox" onclick="switchTab('sandbox')" class="px-4 py-2 rounded-lg font-bold text-sm transition-all duration-200 bg-white text-indigo-900 shadow-md">
+          🔬 顯微鏡倍率沙盒
+        </button>
+        <button id="btn-quiz" onclick="switchTab('quiz')" class="px-4 py-2 rounded-lg font-bold text-sm transition-all duration-200 text-white hover:bg-white/10">
+          📝 迷思診斷測驗
+        </button>
+        <button id="btn-cheatsheet" onclick="switchTab('cheatsheet')" class="px-4 py-2 rounded-lg font-bold text-sm transition-all duration-200 text-white hover:bg-white/10">
+          📌 總複習口訣牆
+        </button>
+      </div>
+    </div>
+  </header>
 
-  const handleTouchDrag = (e, stageRef) => {
-    if (isCracked) return;
-    const rect = stageRef.current.getBoundingClientRect();
-    const touch = e.touches[0];
-    const x = touch.clientX - rect.left - rect.width / 2;
-    const y = touch.clientY - rect.top - rect.height / 2;
+  <main class="max-w-6xl mx-auto p-4 md:p-6">
     
-    const bound = 60;
-    const boundedX = Math.max(-bound, Math.min(bound, x));
-    const boundedY = Math.max(-bound, Math.min(bound, y));
-    
-    setSlidePos({ x: boundedX, y: boundedY });
-  };
+    <div id="tab-content-sandbox" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      
+      <div class="lg:col-span-4 bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex flex-col gap-5">
+        <div>
+          <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+            <span class="flex h-6 w-6 items-center justify-center rounded-full bg-indigo-100 text-indigo-600 text-xs font-bold">1</span>
+            選擇顯微鏡類型
+          </h2>
+          <div class="grid grid-cols-2 gap-2 mt-3">
+            <button id="scope-compound" onclick="setMicroscopeType('compound')" class="py-3 px-2 rounded-xl border-2 flex flex-col items-center gap-1.5 transition-all text-center border-indigo-600 bg-indigo-50/50 text-indigo-900 font-bold">
+              <span class="text-xl">🔬</span><span class="text-xs">複式顯微鏡</span>
+            </button>
+            <button id="scope-dissecting" onclick="setMicroscopeType('dissecting')" class="py-3 px-2 rounded-xl border-2 flex flex-col items-center gap-1.5 transition-all text-center border-slate-100 hover:border-slate-200 text-slate-600">
+              <span class="text-xl">🕶️</span><span class="text-xs">解剖顯微鏡</span>
+            </button>
+          </div>
+        </div>
 
-  // Check missions
-  useEffect(() => {
-    // Mission 1: Center the target under low power
-    if (magLevel === 'low') {
-      const dist = Math.sqrt(slidePos.x * slidePos.x + slidePos.y * slidePos.y);
-      if (dist < 8) {
-        setHasCompletedMission1(true);
-        if (sandboxMission === 1) {
-          setSandboxMessage({
-            text: `🎉 太棒了！在【${totalMagnification}倍】下成功置中！接下來試著切換到「高倍物鏡」（點擊下方高倍鏡按鈕）。`,
-            type: 'success'
-          });
+        <div id="ocular-section">
+          <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+            <span class="flex h-6 w-6 items-center justify-center rounded-full bg-indigo-100 text-indigo-600 text-xs font-bold">2</span>
+            目鏡倍率 (Ocular Lens)
+          </h2>
+          <div class="grid grid-cols-2 gap-2 mt-2.5">
+            <button id="ocular-10" onclick="setOcularMag(10)" class="py-2 px-3 rounded-lg border flex items-center justify-center gap-1 transition-all text-xs bg-purple-700 text-white font-bold">
+              👁️ 10X 目鏡
+            </button>
+            <button id="ocular-15" onclick="setOcularMag(15)" class="py-2 px-3 rounded-lg border flex items-center justify-center gap-1 transition-all text-xs bg-slate-50 text-slate-600 hover:bg-slate-100">
+              👁️ 15X 目鏡
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+            <span class="flex h-6 w-6 items-center justify-center rounded-full bg-indigo-100 text-indigo-600 text-xs font-bold">3</span>
+            物鏡倍率 (Objective)
+          </h2>
+          <div class="grid grid-cols-2 gap-2 mt-2.5">
+            <button id="obj-low" onclick="setMagLevel('low')" class="py-2 px-3 rounded-lg border flex items-center justify-center gap-1.5 transition-all text-xs bg-slate-800 text-white font-bold">
+              🔴 低倍物鏡 <span class="text-[10px] opacity-75">(10X)</span>
+            </button>
+            <button id="obj-high" onclick="setMagLevel('high')" class="py-2 px-3 rounded-lg border flex items-center justify-center gap-1.5 transition-all text-xs bg-slate-50 text-slate-600 hover:bg-slate-100 opacity-50 cursor-not-allowed">
+              🔵 高倍物鏡 <span class="text-[10px] opacity-75">(40X)</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+            <span class="flex h-6 w-6 items-center justify-center rounded-full bg-indigo-100 text-indigo-600 text-xs font-bold">4</span>
+            載物臺（拖曳玻片）
+          </h2>
+          <div id="stage-area" class="relative mt-2.5 h-36 bg-slate-900 rounded-xl overflow-hidden border border-slate-700 flex items-center justify-center cursor-crosshair">
+            <div class="absolute inset-0 grid grid-cols-6 grid-rows-4 opacity-10 pointer-events-none">
+              <div class="border border-white"></div><div class="border border-white"></div><div class="border border-white"></div><div class="border border-white"></div><div class="border border-white"></div><div class="border border-white"></div><div class="border border-white"></div><div class="border border-white"></div><div class="border border-white"></div><div class="border border-white"></div><div class="border border-white"></div><div class="border border-white"></div><div class="border border-white"></div><div class="border border-white"></div><div class="border border-white"></div><div class="border border-white"></div><div class="border border-white"></div><div class="border border-white"></div><div class="border border-white"></div><div class="border border-white"></div><div class="border border-white"></div><div class="border border-white"></div><div class="border border-white"></div><div class="border border-white"></div>
+            </div>
+            <div class="absolute w-20 h-20 rounded-full border border-dashed border-indigo-400/40 pointer-events-none flex items-center justify-center">
+              <span class="text-[9px] text-indigo-400/40 select-none">物鏡投影圈</span>
+            </div>
+            <div id="draggable-slide" class="absolute w-24 h-9 rounded shadow-lg flex items-center justify-between px-2 cursor-grab active:cursor-grabbing border bg-emerald-500/20 border-emerald-400 backdrop-blur-sm select-none">
+              <span class="text-[8px] text-emerald-300 font-bold select-none truncate">草履蟲玻片</span>
+              <div class="w-4 h-4 rounded-full bg-white/10 border border-emerald-300 flex items-center justify-center overflow-hidden">
+                <div id="slide-letter" class="w-3 h-3 text-emerald-300 scale-90 flex items-center justify-center text-[9px] font-extrabold rotate-180">p</div>
+              </div>
+              <span class="text-[8px] text-emerald-300 font-mono select-none">Slide</span>
+            </div>
+            <div id="crack-overlay" class="absolute inset-0 bg-rose-950/80 hidden items-center justify-center p-4 text-center z-10 backdrop-blur-sm">
+              <div>
+                <p class="text-base font-bold text-white">💥 玻片碎裂！</p>
+                <p class="text-[10px] text-rose-200 mt-0.5">高倍下不能使用粗調節輪！請點擊右下方重新挑戰。</p>
+              </div>
+            </div>
+          </div>
+          <div class="flex justify-between items-center mt-2 px-1">
+            <span id="coord-display" class="text-[10px] font-mono text-slate-400">實物坐標: X: -45, Y: -30</span>
+            <button onclick="resetSandbox()" class="text-xs text-indigo-600 hover:text-indigo-800 font-bold hover:underline">🔄 重設玻片</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-8 bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex flex-col md:flex-row gap-6">
+        
+        <div class="flex-1 flex flex-col items-center justify-between gap-4 border-r border-slate-100 pr-0 md:pr-4">
+          <div class="text-center w-full">
+            <h3 class="text-sm font-bold text-slate-600">顯微鏡調焦系統</h3>
+            <p class="text-xs text-slate-400 mt-0.5">高倍鏡下只准調整細調節輪！</p>
+          </div>
+          
+          <div class="relative w-40 h-40 bg-slate-50 rounded-xl border border-slate-100 flex items-center justify-center p-2">
+            <svg id="microscope-svg" viewBox="0 0 100 120" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg"></svg>
+          </div>
+
+          <div class="w-full flex flex-col gap-2">
+            <div class="bg-slate-50 p-2 rounded-lg border border-slate-100">
+              <div class="flex justify-between items-center text-[11px]">
+                <span class="font-bold text-slate-700">粗調節輪 (Coarse)</span>
+                <span class="text-[9px] text-red-500 font-bold">高倍禁用！</span>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5 mt-1.5">
+                <button onclick="rotateCoarse(-1)" class="py-1 bg-white hover:bg-slate-100 border text-[10px] font-bold rounded shadow-sm text-slate-700">🔄 向上</button>
+                <button onclick="rotateCoarse(1)" class="py-1 bg-white hover:bg-slate-100 border text-[10px] font-bold rounded shadow-sm text-slate-700">🔄 向下</button>
+              </div>
+            </div>
+            <div class="bg-slate-50 p-2 rounded-lg border border-slate-100">
+              <div class="flex justify-between items-center text-[11px]">
+                <span class="font-bold text-slate-700">細調節輪 (Fine)</span>
+                <span class="text-[9px] text-emerald-600 font-bold">微調專用</span>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5 mt-1.5">
+                <button onclick="rotateFine(-1)" class="py-1 bg-white hover:bg-slate-100 border text-[10px] font-bold rounded shadow-sm text-slate-700">🔍 微調上</button>
+                <button onclick="rotateFine(1)" class="py-1 bg-white hover:bg-slate-100 border text-[10px] font-bold rounded shadow-sm text-slate-700">🔍 微調下</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex-1 flex flex-col justify-between gap-4">
+          <div class="bg-indigo-950 text-white p-3.5 rounded-2xl flex flex-col gap-1.5 shadow-md border border-indigo-800">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-black text-indigo-300">📐 會考核心公式計算：</span>
+              <span id="scope-badge" class="text-[10px] bg-indigo-800 text-white px-1.5 py-0.5 rounded font-mono font-bold">複式</span>
+            </div>
+            <div id="formula-panel" class="flex items-center justify-center gap-1 font-mono text-sm border-t border-indigo-900 pt-2">
+              </div>
+          </div>
+
+          <div class="relative aspect-square w-full max-w-[240px] mx-auto rounded-full border-[10px] border-slate-800 bg-slate-900 overflow-hidden shadow-2xl flex items-center justify-center">
+            <div id="fov-lens-view" class="absolute inset-0 flex items-center justify-center">
+              <div id="fov-image-container" class="w-20 h-20 flex items-center justify-center">
+                </div>
+            </div>
+            <div class="absolute inset-0 pointer-events-none rounded-full ring-[35px] ring-slate-950/90 ring-inset"></div>
+            <div id="focus-tag" class="absolute top-2 left-1/2 transform -translate-x-1/2 bg-slate-950/75 text-[8px] text-indigo-300 px-2 py-0.5 rounded-full border border-indigo-500/30">
+              焦距對焦度: 30% (50%最清晰)
+            </div>
+            <svg id="crack-lines" class="absolute inset-0 w-full h-full pointer-events-none stroke-rose-400 stroke-[1.5] hidden" viewBox="0 0 100 100" fill="none">
+              <path d="M50,50 L20,30 M50,50 L80,20 M50,50 L40,85 M50,50 L90,65 M40,85 L30,95 M80,20 L85,10" />
+              <circle cx="50" cy="50" r="3" fill="#FDA4AF" />
+            </svg>
+          </div>
+
+          <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 flex flex-col gap-1.5">
+            <div class="flex justify-between items-center text-xs">
+              <span class="font-bold text-slate-700">🔆 光圈與反光鏡</span>
+              <span id="brightness-display" class="font-mono text-slate-500 bg-slate-200 px-1.5 py-0.5 rounded text-[10px]">亮度: 50%</span>
+            </div>
+            <input type="range" id="brightness-slider" min="10" max="100" value="50" oninput="handleBrightness(this.value)" class="w-full h-1 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600">
+          </div>
+          <button id="btn-reset-action" onclick="resetSandbox()" class="w-full py-2 bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs rounded-xl shadow-lg transition-all hidden animate-pulse">🛠️ 重置並更換玻片</button>
+        </div>
+      </div>
+
+      <div class="col-span-12 bg-indigo-50 border-2 border-indigo-100 rounded-2xl p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div class="flex-1">
+          <span class="text-xs bg-indigo-600 text-white font-extrabold px-2.5 py-1 rounded-full">任務指引</span>
+          <p id="mission-message" class="mt-2 text-sm font-bold text-indigo-900">任務一：將視野偏上方的標本移到正中央！請動手拖曳載物臺上的「玻片標本」吧！</p>
+          <div class="flex flex-wrap gap-4 mt-3">
+            <div class="flex items-center gap-2 text-xs">
+              <span id="chk-1" class="flex h-4 w-4 items-center justify-center rounded-full text-white bg-slate-300">✓</span>
+              <span id="txt-1" class="text-slate-700 font-bold">【低倍鏡】將標本移動到視野正中央（推薦100倍或150倍下進行）</span>
+            </div>
+            <div class="flex items-center gap-2 text-xs">
+              <span id="chk-2" class="flex h-4 w-4 items-center justify-center rounded-full text-white bg-slate-300">✓</span>
+              <span id="txt-2" class="text-slate-700 font-bold">【高倍鏡】調高光圈亮度，並旋轉「細調節輪」至清晰對焦（完美達成400倍或600倍挑戰）</span>
+            </div>
+          </div>
+        </div>
+        <button onclick="resetSandbox()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-lg transition-all shadow-sm">🔄 重置挑戰</button>
+      </div>
+    </div>
+
+    <div id="tab-content-quiz" class="max-w-3xl mx-auto hidden">
+      <div id="quiz-run-panel" class="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-slate-100">
+        <div class="flex justify-between items-center text-xs text-slate-400 mb-2 font-mono">
+          <span id="quiz-progress">進度: 1 / 10</span>
+          <span>答對加 10 分</span>
+        </div>
+        <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mb-6">
+          <div id="quiz-progress-bar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 10%"></div>
+        </div>
+        <span id="question-category" class="bg-indigo-100 text-indigo-800 text-xs font-extrabold px-3 py-1 rounded-full">概念</span>
+        <h3 id="question-text" class="text-lg font-bold text-slate-800 mt-3 leading-relaxed">題目內容</h3>
+        <div id="question-title-tip" class="mt-2 text-xs bg-amber-50 text-amber-700 px-3 py-1.5 rounded-lg border border-amber-100 font-medium">提示點</div>
+        <div id="quiz-options-box" class="mt-6 flex flex-col gap-3"></div>
+        <div id="quiz-explanation-box" class="mt-6 p-5 rounded-xl bg-slate-50 border border-slate-200 hidden fade-in">
+          <div id="quiz-feedback-title" class="font-extrabold"></div>
+          <p id="quiz-explanation-text" class="text-xs text-slate-600 mt-2 leading-relaxed"></p>
+          <button onclick="handleNextQuestion()" class="w-full mt-4 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
+            <span id="quiz-next-btn-text">下一題</span><span>➔</span>
+          </button>
+        </div>
+      </div>
+      <div id="quiz-report-panel" class="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-slate-100 text-center hidden">
+        <span class="text-3xl">🏆</span>
+        <h3 class="text-xl font-extrabold text-slate-800 mt-2">會考顯微鏡迷思大診斷報告</h3>
+        <div class="my-6">
+          <div class="text-slate-400 text-xs uppercase font-bold tracking-wider">診斷分數</div>
+          <div class="text-6xl font-black text-indigo-600 mt-1 font-mono"><span id="report-score">0</span><span class="text-xl text-slate-400">/100</span></div>
+          <div id="report-rank-title" class="text-lg font-extrabold mt-2 text-indigo-600">【級階】</div>
+          <p id="report-rank-desc" class="text-xs text-slate-500 mt-1 max-w-md mx-auto">描述</p>
+        </div>
+        <div class="text-left mt-6 bg-slate-50 p-5 rounded-2xl border border-slate-100">
+          <h4 class="text-sm font-bold text-slate-700 flex items-center gap-1.5 border-b pb-2 mb-3">📊 會考概念掌握度分析：</h4>
+          <div id="report-stats-breakdown" class="flex flex-col gap-3"></div>
+        </div>
+        <div class="grid grid-cols-2 gap-3 mt-6">
+          <button onclick="restartQuiz()" class="py-3 border-2 border-indigo-100 hover:border-indigo-200 text-indigo-700 font-bold text-sm rounded-xl transition-all">🔄 再測一次</button>
+          <button onclick="switchTab('cheatsheet')" class="py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm rounded-xl shadow-md transition-all">📖 去看複習牆</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-content-cheatsheet" class="grid grid-cols-1 md:grid-cols-2 gap-6 hidden">
+      <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 flex flex-col justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2 border-b pb-3"><span class="text-pink-500">📐</span> 顯微鏡放大倍率公式</h3>
+          <div class="mt-4 p-4 rounded-2xl bg-indigo-50 border border-indigo-100 text-center">
+            <div class="text-[10px] text-indigo-500 uppercase tracking-wider font-extrabold">國中會考必背黃金公式</div>
+            <div class="text-base font-black text-indigo-900 mt-1">總放大倍率 = 目鏡倍率 × 物鏡倍率</div>
+            <p class="text-[10px] text-indigo-700 mt-2 leading-relaxed">影像的大小是由<b>目鏡和物鏡共同決定</b>，算式一律使用<b>「相乘」</b>而非相加！</p>
+          </div>
+          <div class="mt-4 space-y-2">
+            <div class="flex justify-between items-center bg-slate-50 p-2.5 rounded-lg text-xs"><span class="font-semibold text-slate-700">10X 目鏡 與 10X 物鏡：</span><span class="font-mono font-bold text-indigo-600">10 × 10 = 100 倍</span></div>
+            <div class="flex justify-between items-center bg-slate-50 p-2.5 rounded-lg text-xs"><span class="font-semibold text-slate-700">10X 目鏡 與 40X 物鏡：</span><span class="font-mono font-bold text-indigo-600">10 × 40 = 400 倍</span></div>
+            <div class="flex justify-between items-center bg-slate-50 p-2.5 rounded-lg text-xs"><span class="font-semibold text-slate-700">15X 目鏡 與 40X 物鏡：</span><span class="font-mono font-bold text-pink-600">15 × 40 = 600 倍</span></div>
+          </div>
+        </div>
+        <div class="mt-4 p-3 bg-rose-50 rounded-xl border border-rose-100 text-[11px] text-rose-800 leading-relaxed">
+          ⚠️ <b>會考高頻陷阱：</b> 「若放大倍率由 100X 改為 400X，則視野面積變為原本的 1/4 倍？」❌ <b>錯！</b> 放大倍率指的是<b>「長度（或寬度）」</b>被放大的倍數，若長度放大 4 倍，則視野範圍面積會縮小為原本的 <b>1/16</b> 倍，視野內的細胞數量也會急劇變少！
+        </div>
+      </div>
+
+      <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
+        <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2 border-b pb-3"><span>🔄</span> 兩大顯微鏡大比拼 (會考基礎)</h3>
+        <div class="mt-4 overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200">
+                <th class="p-2 font-bold text-slate-600">比較項目</th>
+                <th class="p-2 font-bold text-slate-600">複式顯微鏡</th>
+                <th class="p-2 font-bold text-slate-600">解剖顯微鏡</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 text-slate-600">
+              <tr><td class="p-2.5 font-bold text-slate-700">成像特點</td><td class="p-2.5 text-indigo-600 font-bold">倒立實像（上下左右相反）</td><td class="p-2.5 text-emerald-600 font-bold">正立實像（方向與實物相同）</td></tr>
+              <tr><td class="p-2.5 font-bold text-slate-700">代表字母</td><td class="p-2.5">p ➔ <span class="font-bold underline">d</span> (180度旋轉)</td><td class="p-2.5">p ➔ <span class="font-bold underline">p</span> (完全相同)</td></tr>
+              <tr><td class="p-2.5 font-bold text-slate-700">放大倍率</td><td class="p-2.5 font-bold text-indigo-600">較大 (通常 100x ~ 600x)</td><td class="p-2.5 font-bold text-emerald-600">較小 (通常 10x ~ 40x)</td></tr>
+              <tr><td class="p-2.5 font-bold text-slate-700">觀察物體</td><td class="p-2.5">極細微構造 (須<b>薄而透光</b>)</td><td class="p-2.5">立體構造 (肉眼可見但不清)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 flex flex-col justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2 border-b pb-3"><span>🎯</span> 複式顯微鏡：「移動口訣」</h3>
+          <div class="mt-4 p-4 rounded-2xl bg-indigo-50 border border-indigo-100">
+            <div class="text-center font-black text-indigo-800 text-lg">「影像偏哪裡，玻片就往哪裡移！」</div>
+            <p class="text-xs text-indigo-700 mt-2 leading-relaxed text-center">很多考生以為要把影像拉回中央，玻片要往相反方向拉。這是致命迷思！</p>
+          </div>
+          <div class="grid grid-cols-2 gap-3 mt-4 text-xs">
+            <div class="p-3 bg-slate-50 rounded-xl"><span class="font-bold block text-slate-700">實際狀況：</span>影像在<span class="text-rose-600 font-bold">左上方</span></div>
+            <div class="p-3 bg-slate-50 rounded-xl"><span class="font-bold block text-slate-700">操作方法：</span>玻片往<span class="text-emerald-600 font-bold">左上方</span>移動</div>
+          </div>
+        </div>
+        <div class="mt-4 p-3 bg-amber-50 rounded-xl border border-amber-100 text-[11px] text-amber-800 leading-relaxed">
+          ⚠️ <b>解剖顯微鏡「不適用」此口訣！</b>解剖顯微鏡是正立實像，移動方向和正常視覺完全一樣（偏左上就要往右下方拖曳物體拉回中央）。
+        </div>
+      </div>
+
+      <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
+        <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2 border-b pb-3"><span>🔍</span> 鏡頭長度與倍率關係</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+          <div class="p-4 rounded-2xl border border-slate-100 bg-slate-50/50">
+            <span class="bg-indigo-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">目鏡 (裝在鏡筒上方)</span>
+            <div class="flex items-center gap-3 mt-3">
+              <div class="flex flex-col gap-1 items-center"><div class="w-6 h-12 bg-slate-800 rounded-sm border border-slate-900"></div><span class="text-[10px] text-slate-500">長：<b>低倍 (10X)</b></span></div>
+              <div class="flex flex-col gap-1 items-center"><div class="w-6 h-7 bg-slate-800 rounded-sm border border-slate-900"></div><span class="text-[10px] text-slate-500">短：<b>高倍 (15X)</b></span></div>
+            </div>
+            <p class="text-[11px] text-indigo-900 font-bold mt-2 text-center bg-indigo-50 py-1 rounded">目鏡越短，倍率越高！</p>
+          </div>
+          <div class="p-4 rounded-2xl border border-slate-100 bg-slate-50/50">
+            <span class="bg-emerald-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">物鏡 (裝在旋轉盤下方)</span>
+            <div class="flex items-center gap-3 mt-3">
+              <div class="flex flex-col gap-1 items-center"><div class="w-6 h-7 bg-slate-800 rounded-sm border border-slate-900"></div><span class="text-[10px] text-slate-500">短：<b>低倍 (10X)</b></span></div>
+              <div class="flex flex-col gap-1 items-center"><div class="w-6 h-12 bg-slate-800 rounded-sm border border-slate-900"></div><span class="text-[10px] text-slate-500">長：<b>高倍 (40X)</b></span></div>
+            </div>
+            <p class="text-[11px] text-emerald-900 font-bold mt-2 text-center bg-emerald-50 py-1 rounded">物鏡越長，倍率越高！</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="bg-slate-800 text-slate-400 py-8 px-4 text-center border-t border-slate-700 mt-12">
+    <div class="max-w-6xl mx-auto">
+      <p class="text-xs">本系統適用於九年級生物科會考總複習。設計參考了教科書中關於倍率計算、構造功能、高低倍鏡對焦調整等核心考點。</p>
+      <p class="text-[10px] text-slate-500 mt-2">© 國中會考生物科複習工具系統．版權所有，僅供教育及非商業用途使用。</p>
+    </div>
+  </footer>
+
+  <script>
+    // --- 靜態 SVG 資源數據 ---
+    const SVGTemplates = {
+      paramecium: `<svg viewBox="0 0 100 60" class="w-16 h-16 text-blue-400 drop-shadow-md" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M10,30 C15,10 40,5 70,15 C90,25 95,35 85,45 C75,55 50,55 25,50 C12,47 5,40 10,30 Z" fill="#93C5FD" stroke="#2563EB" strokeWidth="2" strokeDasharray="1,1" /><ellipse cx="45" cy="30" rx="12" ry="7" fill="#1E3A8A" opacity="0.8" /><circle cx="58" cy="28" r="3" fill="#60A5FA" /><circle cx="25" cy="32" r="5" stroke="#1D4ED8" strokeWidth="1" /><line x1="25" y1="27" x2="25" y2="37" stroke="#1D4ED8" strokeWidth="1" /><line x1="20" y1="32" x2="30" y2="32" stroke="#1D4ED8" strokeWidth="1" /><circle cx="75" cy="28" r="4" stroke="#1D4ED8" strokeWidth="1" /><path d="M10,25 L7,24 M12,18 L9,15 M18,13 L16,9 M27,9 L26,5 M38,7 L38,3 M49,9 L50,5 M61,11 L63,7 M71,15 L74,11 M80,21 L84,18 M86,28 L90,27 M88,35 L92,36 M82,42 L85,46 M74,48 L77,52 M64,51 L66,55 M53,52 L54,56 M41,51 L41,55 M30,49 L29,53 M21,46 L18,49 M14,41 L11,43 M9,34 L5,34" stroke="#2563EB" strokeWidth="1.5" strokeLinecap="round" /></svg>`,
+      grasshopper: `<svg viewBox="0 0 120 80" class="w-20 h-20 drop-shadow-[2px_4px_5px_rgba(0,0,0,0.6)]" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20,40 C20,30 80,25 95,35 C100,38 100,45 90,48 C75,52 30,50 20,40 Z" fill="#A7F3D0" stroke="#059669" strokeWidth="2" /><path d="M30,35 L30,47 M42,33 L42,49 M54,32 L54,50 M66,32 L66,50 M78,33 L78,48 M90,36 L90,45" stroke="#059669" strokeWidth="1" /><circle cx="18" cy="38" r="10" fill="#34D399" stroke="#059669" strokeWidth="2" /><circle cx="15" cy="35" r="3" fill="#065F46" /><path d="M12,30 C5,20 2,10 5,5" stroke="#059669" strokeWidth="1.5" strokeLinecap="round" /><path d="M10,29 C2,22 -2,15 0,8" stroke="#059669" strokeWidth="1.5" strokeLinecap="round" /><path d="M75,38 L95,15 L105,45" stroke="#047857" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" fill="none" /><path d="M35,42 L40,58 L48,65" stroke="#047857" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /><path d="M22,42 L20,55 L25,62" stroke="#047857" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /><path d="M35,33 C50,23 85,25 98,38 C80,38 50,37 35,33 Z" fill="#D1FAE5" stroke="#10B981" strokeWidth="1.5" opacity="0.9" /></svg>`,
+      compoundBody: `<rect x="42" y="10" width="16" height="35" rx="3" fill="#E2E8F0" stroke="#475569" strokeWidth="2" /><line x1="50" y1="10" x2="50" y2="5" stroke="#475569" strokeWidth="2" /><rect x="44" y="2" width="12" height="8" fill="#1E293B" stroke="#475569" strokeWidth="2" /><path d="M38,45 L62,45 L58,52 L42,52 Z" fill="#64748B" stroke="#475569" strokeWidth="2" /><rect x="41" y="52" width="6" height="12" fill="#334155" /><rect x="53" y="52" width="8" height="18" fill="#0F172A" stroke="#475569" strokeWidth="1.5" /><path d="M58,35 C75,35 78,80 65,95" stroke="#475569" strokeWidth="4" strokeLinecap="round" fill="none" /><rect x="25" y="70" width="45" height="5" fill="#1E293B" rx="1" /><circle cx="70" cy="55" r="7" fill="#64748B" stroke="#475569" strokeWidth="1.5" /><circle cx="70" cy="55" r="3" fill="#334155" /><path d="M30,105 L70,105 L75,115 L25,115 Z" fill="#334155" stroke="#475569" strokeWidth="2" /><circle cx="50" cy="95" r="6" fill="#FBBF24" />`,
+      dissectingBody: `<rect x="38" y="5" width="10" height="12" fill="#1E293B" stroke="#475569" strokeWidth="1.5" /><rect x="52" y="5" width="10" height="12" fill="#1E293B" stroke="#475569" strokeWidth="1.5" /><rect x="36" y="17" width="28" height="10" rx="2" fill="#E2E8F0" stroke="#475569" strokeWidth="2" /><rect x="44" y="27" width="12" height="25" fill="#CBD5E1" stroke="#475569" strokeWidth="2" /><rect x="62" y="25" width="6" height="70" fill="#94A3B8" /><circle cx="65" cy="50" r="6" fill="#475569" /><rect x="25" y="90" width="45" height="6" fill="#F1F5F9" stroke="#475569" strokeWidth="2" /><ellipse cx="45" cy="90" rx="12" ry="3" fill="#E2E8F0" /><path d="M25,96 L75,96 L75,108 L25,108 Z" fill="#475569" />`
+    };
+
+    // --- 題庫數據 ---
+    const quizQuestions = [
+      { id: 1, category: '鏡頭與倍率關係', title: '基礎計算與觀念：顯微鏡總放大倍率算式', question: '如果一架複式顯微鏡的「目鏡」倍率為 15 倍（15X），「物鏡」倍率為 40 倍（40X），則此時透過目鏡觀察標本時，影像被放大了多少倍？', options: ['55 倍（相加）', '2.6 倍（相除）', '600 倍（相乘）', '400 倍（只看物鏡）'], correctIndex: 2, explanation: '💡 記住這個最基本的黃金公式：【顯微鏡總放大倍率 = 目鏡倍率 × 物鏡倍率】！所以是 15 × 40 = 600 倍。考試時千萬別把兩個鏡頭的倍率拿去「相加」哦！' },
+      { id: 2, category: '鏡頭與倍率關係', title: '迷思點：高倍鏡頭的長度規律', question: '國三的小明在進行複式顯微鏡複習時，想要將低倍鏡轉換為高倍鏡觀察。為了達到最高的放大倍率，他應該選擇哪一種鏡頭組合？', options: ['長度最長的目鏡 ＋ 長度最長的物鏡', '長度最長的目鏡 ＋ 長度最短的物鏡', '長度最短的目鏡 ＋ 長度最長的物鏡', '長度最短的目鏡 ＋ 長度最短的物鏡'], correctIndex: 2, explanation: '💡 這是會考超經典考題！【目鏡：越短倍率越高】；【物鏡：越長倍率越高】。因此要達到最高倍率，要選「最短的目鏡（例如15X比10X更短）」與「最長的物鏡（例如40X比10X更長）」。千萬不要把兩種鏡頭的長度與倍率關係記反囉！' },
+      { id: 3, category: '視野亮度與調整', title: '迷思點：高倍鏡下的視野變化', question: '當我們將複式顯微鏡從低倍鏡（如 100 倍）轉換為高倍鏡（如 400 倍）後，視野內的「細胞數目」與「視野亮度」會如何變化？若視野太暗，應如何調整？', options: ['細胞數變多、視野變亮；應調小光圈', '細胞數變少、視野變暗；應調大光圈或改用凹面鏡', '細胞數變多、視野變暗；應調大光圈或改用平面鏡', '細胞數變少、視野變亮；應調小光圈或改用凹面鏡'], correctIndex: 1, explanation: '💡 放大倍率越高，進光量與進光面積越窄，所以【細胞數量變少（但變大）】、【視野變暗、範圍變窄】。因為視野變暗，必須使用「較大光圈」或將反光鏡改用「凹面鏡」來匯聚光線，使視野變亮！' },
+      { id: 4, category: '移動方向判斷', title: '迷思點：複式顯微鏡的成像與移動', question: '使用「複式顯微鏡」觀察水中的草履蟲，發現草履蟲游到了視野的「左上方」，快要看不到了。請問小明應該將玻片標本朝哪一個方向移動，才能將牠移回視野中央？', options: ['右下方', '左上方', '右上方', '左下方'], correctIndex: 1, explanation: '💡 複式顯微鏡的成像為【上下顛倒、左右相反】的倒立實像。在移動玻片時，口訣是：「影像偏哪裡，玻片就往哪裡移動！」因為影像在左上方，代表實際物體偏向右下方，所以要將玻片往「左上方」移動，影像才會往右下方走，進而回到視野中央。' },
+      { id: 5, category: '移動方向判斷', title: '迷思點：解剖顯微鏡的成像與移動', question: '承上題，若改用「解剖顯微鏡」觀察果蠅的複眼，發現影像偏在視野的「左上方」。若想將果蠅移回視野正中央，玻片標本應朝哪一個方向移動？', options: ['左上方', '右下方', '右上方', '左下方'], correctIndex: 1, explanation: '💡 解剖顯微鏡的成像為【正立、方向相同】的影像。移動時和一般日常生活視覺完全一樣。當你看到東西偏向左上方，要把它帶回中央，就像是在桌上把東西往「右下方」拉。請注意解剖顯微鏡「不適用」偏哪裡移哪裡的複式口訣喔！' },
+      { id: 6, category: '操作安全與細節', title: '迷思點：高倍鏡調節輪的使用禁忌', question: '在複式顯微鏡的高倍鏡觀察下，如果發現影像不夠清晰，應該調整顯微鏡的哪一個構造？為什麼？', options: ['旋轉粗調節輪，因為移動幅度大可以快速對焦', '旋轉細調節輪，因為此時物鏡距離玻片極近，使用粗調節輪容易壓碎玻片', '旋轉光圈，因為光圈大小會直接改變影像的焦距', '旋轉物鏡，直接用手微幅撥動物鏡直到變清晰為止'], correctIndex: 1, explanation: '💡 【極重要安全觀念】高倍物鏡非常長，距離玻片標本的距離（工作距離）極短。如果此時轉動「粗調節輪」，很容易因為動作過大導致物鏡與蓋玻片猛烈碰撞，壓碎玻片並刮傷昂貴的物鏡。所以高倍鏡下【只能使用細調節輪】微幅調焦！' },
+      { id: 7, category: '玻片製作與染色', title: '迷思點：染色劑作用的真實對象', question: '製作洋蔥表皮細胞玻片時，常會滴加「亞甲藍液」或「碘液」。請問這項操作最主要的目的是什麼？', options: ['將整顆細胞染成藍色或黃褐色，方便辨識細胞的輪廓', '將細胞核染上顏色（深藍色或紅褐色），以便清楚觀察細胞核', '殺死細胞，防止細胞在觀察過程中不斷蠕動變形', '提供洋蔥表皮細胞養分，使其能維持活性以供觀察'], correctIndex: 1, explanation: '💡 染色劑（如亞甲藍液、碘液）最主要的作用是針對【細胞核】進行染色。細胞核內含有酸性物質，容易與鹼性染色劑結合而著色，使其在顯微鏡下與近乎透明的細胞質區分開來。並不是為了染整顆細胞，更不是為了提供營養喔！' },
+      { id: 8, category: '玻片製作與染色', title: '迷思點：蓋玻片防氣泡技巧', question: '蓋上蓋玻片時，若不小心產生大量氣泡，會嚴重阻礙觀察。下列關於蓋玻片的操作，何者最能有效預防氣泡產生？', options: ['將蓋玻片水平直接從上方放落，速度越快越好', '使蓋玻片與載玻片呈45度角，接觸水滴邊緣後再輕輕放下；若有氣泡可用筆尖輕敲', '蓋上後，用吸水紙用力壓平蓋玻片，將氣泡強行擠出', '在玻片上滴入大量的生理食鹽水，利用水壓自然消除氣泡'], correctIndex: 1, explanation: '💡 蓋玻片標準操作：【以 45 度角斜放】，先讓蓋玻片的一側接觸到載玻片上的水滴邊緣，再慢慢放下，讓水藉由毛細現象均勻散開以排出空氣。若仍有微小氣泡，可以用鉛筆尖、解剖針等工具【輕敲蓋玻片】將氣泡趕出。' },
+      { id: 9, category: '構造與功能對應', title: '迷思點：反光鏡平面與凹面的選擇', question: '如果學校實驗室的光線較為昏暗，在使用沒有內建光源、而是使用反光鏡的複式顯微鏡時，小華應該如何調整反光鏡與光圈？', options: ['使用平面鏡、調小光圈，以集中微弱的光線', '使用凹面鏡、調大光圈，以匯聚並增加進光量', '使用平面鏡、調大光圈，以獲得最大視野範圍', '使用凹面鏡、調小光圈，避免光線過於刺眼'], correctIndex: 1, explanation: '💡 複式顯微鏡的反光鏡有兩面：【平面鏡】反射一般強度的光線；【凹面鏡】具備凹透鏡般的會聚光線功能，可在光線不足時聚集更多光線。因此在昏暗環境中，應選用【凹面鏡 ＋ 大光圈】以提升視野亮度。' },
+      { id: 10, category: '構造與功能對應', title: '迷思點：顯微鏡標本的物理限制', question: '小華想知道十元硬幣上的花紋細節，直接將硬幣放在複式顯微鏡的載物臺上，並打開最亮的光源。結果發現鏡頭下是一片黑暗，什麼也看不到。這最可能是因為什麼原因？', options: ['硬幣沒有用亞甲藍液染色', '硬幣太厚，光線無法穿透，而複式顯微鏡的光源是由下往上穿透標本的', '複式顯微鏡的倍率不夠高，看不起硬幣的金屬晶格', '硬幣表面太亮，產生鏡面反射把光線全部彈開了'], correctIndex: 1, explanation: '💡 【關鍵觀念】複式顯微鏡的標本必須符合【薄而透光】。因為複式顯微鏡的光路是從載物台下方的光源往上照，穿透玻片與標本，最後進入物鏡。十元硬幣是不透光的金屬，光線被完全阻擋，因此一片漆黑。要觀察這種不透光或立體結構的物體，應該使用【解剖顯微鏡】（其光源是由上方或斜上方往下照，反射成像）。' }
+    ];
+
+    // --- 全域狀態變數 ---
+    let state = {
+      activeTab: 'sandbox',
+      // 沙盒內部狀態
+      microscopeType: 'compound',
+      ocularMag: 10,
+      magLevel: 'low',
+      slideX: -45,
+      slideY: -30,
+      focus: 30,
+      brightness: 50,
+      isCracked: false,
+      hasCompletedMission1: false,
+      hasCompletedMission2: false,
+      // 測驗內部狀態
+      currentQuestionIndex: 0,
+      selectedAnswers: {}, // {qIdx: oIdx}
+      showExplanation: false,
+      quizFinished: false
+    };
+
+    // --- 初始化執行 ---
+    window.addEventListener('DOMContentLoaded', () => {
+      initDraggable();
+      renderSandbox();
+    });
+
+    // --- 分頁切換控制 ---
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      ['sandbox', 'quiz', 'cheatsheet'].forEach(t => {
+        const pane = document.getElementById(`tab-content-${t}`);
+        const btn = document.getElementById(`btn-${t}`);
+        if (t === tabName) {
+          pane.classList.remove('hidden');
+          btn.className = "px-4 py-2 rounded-lg font-bold text-sm transition-all duration-200 bg-white text-indigo-900 shadow-md";
+        } else {
+          pane.classList.add('hidden');
+          btn.className = "px-4 py-2 rounded-lg font-bold text-sm transition-all duration-200 text-white hover:bg-white/10";
+        }
+      });
+      if (tabName === 'quiz') {
+        renderQuiz();
+      }
+    }
+
+    // --- 沙盒核心功能邏輯 ---
+    function setMicroscopeType(type) {
+      state.microscopeType = type;
+      // UI 按鈕外觀切換
+      const cBtn = document.getElementById('scope-compound');
+      const dBtn = document.getElementById('scope-dissecting');
+      const ocularSec = document.getElementById('ocular-section');
+      if (type === 'compound') {
+        cBtn.className = "py-3 px-2 rounded-xl border-2 flex flex-col items-center gap-1.5 transition-all text-center border-indigo-600 bg-indigo-50/50 text-indigo-900 font-bold";
+        dBtn.className = "py-3 px-2 rounded-xl border-2 flex flex-col items-center gap-1.5 transition-all text-center border-slate-100 hover:border-slate-200 text-slate-600";
+        ocularSec.classList.remove('hidden');
+      } else {
+        dBtn.className = "py-3 px-2 rounded-xl border-2 flex flex-col items-center gap-1.5 transition-all text-center border-indigo-600 bg-indigo-50/50 text-indigo-900 font-bold";
+        cBtn.className = "py-3 px-2 rounded-xl border-2 flex flex-col items-center gap-1.5 transition-all text-center border-slate-100 hover:border-slate-200 text-slate-600";
+        ocularSec.classList.add('hidden');
+      }
+      resetSandbox();
+    }
+
+    function setOcularMag(mag) {
+      state.ocularMag = mag;
+      document.getElementById('ocular-10').className = mag === 10 ? "py-2 px-3 rounded-lg border flex items-center justify-center gap-1 transition-all text-xs bg-purple-700 text-white font-bold" : "py-2 px-3 rounded-lg border flex items-center justify-center gap-1 transition-all text-xs bg-slate-50 text-slate-600 hover:bg-slate-100";
+      document.getElementById('ocular-15').className = mag === 15 ? "py-2 px-3 rounded-lg border flex items-center justify-center gap-1 transition-all text-xs bg-purple-700 text-white font-bold" : "py-2 px-3 rounded-lg border flex items-center justify-center gap-1 transition-all text-xs bg-slate-50 text-slate-600 hover:bg-slate-100";
+      renderSandbox();
+    }
+
+    function setMagLevel(level) {
+      if (level === 'high' && !state.hasCompletedMission1) {
+        updateMissionMessage('⚠️ 先不要急著換高倍鏡！請先在低倍鏡下，將標本移到正中央。如果一開始就切換到高倍鏡，標本會飛出視野，找也找不到！', 'warning');
+        return;
+      }
+      state.magLevel = level;
+      document.getElementById('obj-low').className = level === 'low' ? "py-2 px-3 rounded-lg border flex items-center justify-center gap-1.5 transition-all text-xs bg-slate-800 text-white font-bold" : "py-2 px-3 rounded-lg border flex items-center justify-center gap-1.5 transition-all text-xs bg-slate-50 text-slate-600 hover:bg-slate-100";
+      document.getElementById('obj-high').className = level === 'high' ? "py-2 px-3 rounded-lg border flex items-center justify-center gap-1.5 transition-all text-xs bg-blue-600 text-white font-bold" : "py-2 px-3 rounded-lg border flex items-center justify-center gap-1.5 transition-all text-xs bg-slate-50 text-slate-600 hover:bg-slate-100";
+      renderSandbox();
+    }
+
+    function handleBrightness(val) {
+      state.brightness = parseInt(val);
+      document.getElementById('brightness-display').innerText = `亮度: ${val}%`;
+      renderSandbox();
+    }
+
+    function rotateCoarse(dir) {
+      if (state.isCracked) return;
+      if (state.microscopeType === 'compound' && state.magLevel === 'high') {
+        state.isCracked = true;
+        renderSandbox();
+        return;
+      }
+      state.focus = Math.max(0, Math.min(100, state.focus + dir * 10));
+      renderSandbox();
+    }
+
+    function rotateFine(dir) {
+      if (state.isCracked) return;
+      state.focus = Math.max(0, Math.min(100, state.focus + dir * 2));
+      renderSandbox();
+    }
+
+    function resetSandbox() {
+      state.slideX = -45;
+      state.slideY = -30;
+      state.ocularMag = 10;
+      state.magLevel = 'low';
+      state.focus = 30;
+      state.brightness = 50;
+      state.isCracked = false;
+      state.hasCompletedMission1 = false;
+      state.hasCompletedMission2 = false;
+
+      // 恢復按鈕預設樣式
+      document.getElementById('brightness-slider').value = 50;
+      document.getElementById('brightness-display').innerText = "亮度: 50%";
+      document.getElementById('obj-low').className = "py-2 px-3 rounded-lg border flex items-center justify-center gap-1.5 transition-all text-xs bg-slate-800 text-white font-bold";
+      document.getElementById('obj-high').className = "py-2 px-3 rounded-lg border flex items-center justify-center gap-1.5 transition-all text-xs bg-slate-50 text-slate-600 hover:bg-slate-100 opacity-50 cursor-not-allowed";
+      if(document.getElementById('ocular-10')) {
+        document.getElementById('ocular-10').className = "py-2 px-3 rounded-lg border flex items-center justify-center gap-1 transition-all text-xs bg-purple-700 text-white font-bold";
+        document.getElementById('ocular-15').className = "py-2 px-3 rounded-lg border flex items-center justify-center gap-1 transition-all text-xs bg-slate-50 text-slate-600 hover:bg-slate-100";
+      }
+
+      updateMissionMessage('任務一：將視野偏上方的標本移到正中央！請動手拖曳載物臺上的「玻片標本」吧！', 'info');
+      renderSandbox();
+    }
+
+    // --- 任務文字狀態渲染 ---
+    function updateMissionMessage(txt, type) {
+      const msgElement = document.getElementById('mission-message');
+      msgElement.innerText = txt;
+      msgElement.className = "mt-2 text-sm font-bold ";
+      if(type === 'success') msgElement.className += "text-emerald-800";
+      else if(type === 'danger') msgElement.className += "text-rose-800";
+      else if(type === 'warning') msgElement.className += "text-amber-800";
+      else msgElement.className += "text-indigo-900";
+    }
+
+    // --- 實作拖曳機制 (支援滑鼠與手機觸控) ---
+    function initDraggable() {
+      const slide = document.getElementById('draggable-slide');
+      const stage = document.getElementById('stage-area');
+      let isDragging = false;
+
+      const moveHandler = (clientX, clientY) => {
+        if (!isDragging || state.isCracked) return;
+        const rect = stage.getBoundingClientRect();
+        let x = clientX - rect.left - rect.width / 2;
+        let y = clientY - rect.top - rect.height / 2;
+        
+        const bound = 60;
+        state.slideX = Math.max(-bound, Math.min(bound, x));
+        state.slideY = Math.max(-bound, Math.min(bound, y));
+        
+        renderSandbox();
+      };
+
+      slide.addEventListener('mousedown', (e) => { isDragging = true; e.preventDefault(); });
+      window.addEventListener('mousemove', (e) => moveHandler(e.clientX, e.clientY));
+      window.addEventListener('mouseup', () => isDragging = false);
+
+      slide.addEventListener('touchstart', (e) => { isDragging = true; }, {passive: true});
+      window.addEventListener('touchmove', (e) => {
+        if(e.touches.length > 0) moveHandler(e.touches[0].clientX, e.touches[0].clientY);
+      }, {passive: true});
+      window.addEventListener('touchend', () => isDragging = false);
+    }
+
+    // --- 渲染模擬器畫面重繪機制 ---
+    function renderSandbox() {
+      const objectiveMag = state.magLevel === 'low' ? 10 : 40;
+      const totalMag = state.ocularMag * objectiveMag;
+
+      // 1. 座標顯示
+      document.getElementById('coord-display').innerText = `實物坐標: X: ${Math.round(state.slideX)}, Y: ${Math.round(state.slideY)}`;
+      
+      // 2. 實體玻片位置同步
+      const slide = document.getElementById('draggable-slide');
+      slide.style.transform = `translate(${state.slideX}px, ${state.slideY}px)`;
+
+      // 3. 判斷碎裂災情
+      if (state.isCracked) {
+        document.getElementById('crack-overlay').style.display = 'flex';
+        document.getElementById('crack-lines').classList.remove('hidden');
+        document.getElementById('btn-reset-action').classList.remove('hidden');
+        document.getElementById('focus-tag').innerText = "焦距對焦度: 💥 碎裂";
+        updateMissionMessage(`💥 糟糕！在【${totalMag}倍】高倍物鏡下旋轉粗調節輪，導致物鏡直接撞擊並壓碎了蓋玻片！高倍下【只能使用細調節輪】！`, 'danger');
+        document.getElementById('fov-lens-view').style.filter = "contrast(1.5) blur(1px)";
+        return;
+      } else {
+        document.getElementById('crack-overlay').style.display = 'none';
+        document.getElementById('crack-lines').classList.add('hidden');
+        document.getElementById('btn-reset-action').classList.add('hidden');
+      }
+
+      // 4. 機械外觀與公式面板動態生成
+      document.getElementById('microscope-svg').innerHTML = state.microscopeType === 'compound' ? SVGTemplates.compoundBody : SVGTemplates.dissectingBody;
+      document.getElementById('scope-badge').innerText = state.microscopeType === 'compound' ? '複式' : '解剖';
+      
+      const formulaPanel = document.getElementById('formula-panel');
+      if (state.microscopeType === 'compound') {
+        formulaPanel.innerHTML = `
+          <div class="flex flex-col items-center"><span class="text-[9px] text-slate-400">目鏡倍率</span><span class="text-purple-300 font-black">${state.ocularMag}X</span></div>
+          <span class="text-slate-500 font-bold">×</span>
+          <div class="flex flex-col items-center"><span class="text-[9px] text-slate-400">物鏡倍率</span><span class="text-sky-300 font-black">${objectiveMag}X</span></div>
+          <span class="text-slate-500 font-bold">=</span>
+          <div class="flex flex-col items-center bg-indigo-900/60 px-3 py-0.5 rounded-lg border border-indigo-700">
+            <span class="text-[9px] text-amber-300 font-bold">總放大倍率</span><span class="text-amber-400 font-black text-base">${totalMag}倍</span>
+          </div>`;
+        document.getElementById('slide-letter').innerText = "p";
+      } else {
+        formulaPanel.innerHTML = `<div class="text-center font-bold text-xs text-emerald-300 py-1">解剖顯微鏡通常倍率較小（一般為 10X ~ 40X）</div>`;
+        document.getElementById('slide-letter').innerText = "p";
+      }
+
+      // 5. 處理動態視覺效果 (模糊與亮度)
+      const focusError = Math.abs(state.focus - 50);
+      let blurValue = 0;
+      if (state.magLevel === 'low') {
+        blurValue = focusError > 15 ? (focusError - 15) * 0.3 : 0;
+      } else {
+        blurValue = focusError > 3 ? (focusError - 3) * 0.8 : 0;
+      }
+      const naturalDim = state.magLevel === 'high' ? (state.ocularMag === 15 ? 45 : 30) : (state.ocularMag === 15 ? 15 : 0);
+      const adjustedLight = state.brightness - naturalDim;
+      const brightnessFilter = `brightness(${Math.max(15, Math.min(185, adjustedLight * 2)) / 100})`;
+      
+      const lensView = document.getElementById('fov-lens-view');
+      lensView.style.filter = `blur(${blurValue}px) ${brightnessFilter}`;
+      lensView.style.opacity = focusError > 35 ? 0.2 : 1;
+      document.getElementById('focus-tag').innerText = `焦距對焦度: ${state.focus}% (50%最清晰)`;
+
+      // 6. 計算視野影像移動投射
+      const fovImgBox = document.getElementById('fov-image-container');
+      fovImgBox.innerHTML = state.microscopeType === 'compound' ? SVGTemplates.paramecium : SVGTemplates.grasshopper;
+      
+      const scale = (totalMag / 100) * 1.2;
+      let xOffset = 0, yOffset = 0;
+      if (state.microscopeType === 'compound') {
+        // 複式：上下顛倒左右相反
+        xOffset = -state.slideX * (totalMag / 100 * 1.2);
+        yOffset = -state.slideY * (totalMag / 100 * 1.2);
+      } else {
+        // 解剖：正立像
+        xOffset = state.slideX * (totalMag / 100 * 1.2);
+        yOffset = state.slideY * (totalMag / 100 * 1.2);
+      }
+      const rotateStr = state.microscopeType === 'compound' ? 'rotate(180deg)' : '';
+      fovImgBox.style.transform = `translate(${xOffset}px, ${yOffset}px) scale(${scale}) ${rotateStr}`;
+
+      // 7. 任務流程驗證與解鎖
+      const dist = Math.sqrt(state.slideX * state.slideX + state.slideY * state.slideY);
+      
+      if (!state.hasCompletedMission1) {
+        if (state.magLevel === 'low' && dist < 8) {
+          state.hasCompletedMission1 = true;
+          document.getElementById('chk-1').className = "flex h-4 w-4 items-center justify-center rounded-full text-white bg-emerald-500";
+          document.getElementById('txt-1').className = "text-slate-600 line-through font-normal";
+          document.getElementById('obj-high').classList.remove('opacity-50', 'cursor-not-allowed');
+          updateMissionMessage(`🎉 太棒了！在【${totalMag}倍】下成功置中！接下來試著切換到「高倍物鏡」（點擊左側高倍鏡按鈕）。`, 'success');
+        }
+      } else {
+        // 任務二判定：高倍鏡下需要對焦接近 50 且亮度在合理範圍
+        if (state.magLevel === 'high') {
+          const isFocused = state.focus >= 48 && state.focus <= 52;
+          const isBright = state.brightness >= 55 && state.brightness <= 75;
+          
+          if (isFocused && isBright) {
+            state.hasCompletedMission2 = true;
+            document.getElementById('chk-2').className = "flex h-4 w-4 items-center justify-center rounded-full text-white bg-emerald-500";
+            document.getElementById('txt-2').className = "text-slate-600 line-through font-normal";
+            updateMissionMessage(`🏆 完美操作！您已在【${totalMag}倍】極高倍率下，調好光圈與細調節輪（對焦50%）。顯微鏡操作滿分！`, 'success');
+          } else if (!isFocused && isBright) {
+            updateMissionMessage(`💡 亮度充足，但【${totalMag}倍】影像依舊模糊。請轉動「細調節輪」來調整焦距（調到 50 左右最清晰）。`, 'warning');
+          } else if (isFocused && !isBright) {
+            updateMissionMessage(`💡 對焦非常清晰！但【${totalMag}倍】視野太暗了，高倍率會使視野變暗。請調大「光圈」（調高下方亮度值）。`, 'warning');
+          } else {
+            updateMissionMessage(`🔬 已切換為高倍鏡（目前放大：${totalMag}倍）。高倍下視野變得極暗且模糊！請用細調節輪對焦與加大光圈。`, 'info');
+          }
         }
       }
     }
-  }, [slidePos, magLevel, sandboxMission, totalMagnification]);
 
-  useEffect(() => {
-    // Mission 2: Under high power, focus around 50 and brightness around 60
-    if (magLevel === 'high' && hasCompletedMission1) {
-      const isFocused = focus >= 48 && focus <= 52;
-      const isBrightEnough = brightness >= 55 && brightness <= 75;
+    // --- 診斷測驗模組邏輯 ---
+    function renderQuiz() {
+      if(state.quizFinished) return;
       
-      if (isFocused && isBrightEnough) {
-        setHasCompletedMission2(true);
-        setSandboxMessage({
-          text: `🏆 完美操作！您已在【${totalMagnification}倍】極高倍率下，調好光圈與細調節輪（對焦50%）。顯微鏡操作滿分！`,
-          type: 'success'
-        });
-      } else if (!isFocused && isBrightEnough) {
-        setSandboxMessage({
-          text: `💡 亮度充足，但【${totalMagnification}倍】影像依舊模糊。請轉動「細調節輪」來調整焦距（調到 50 左右最清晰）。`,
-          type: 'warning'
-        });
-      } else if (isFocused && !isBrightEnough) {
-        setSandboxMessage({
-          text: `💡 對焦非常清晰！但【${totalMagnification}倍】視野太暗了，高倍率會使視野變暗。請調大「光圈」（調高下方亮度值）。`,
-          type: 'warning'
-        });
-      } else {
-        setSandboxMessage({
-          text: `🔬 已切換為高倍鏡（目前放大：${totalMagnification}倍）。高倍下視野變得極暗且模糊！請用細調節輪對焦與加大光圈。`,
-          type: 'info'
-        });
-      }
-    }
-  }, [magLevel, focus, brightness, hasCompletedMission1, totalMagnification]);
+      const q = quizQuestions[state.currentQuestionIndex];
+      document.getElementById('quiz-progress').innerText = `進度: ${state.currentQuestionIndex + 1} / ${quizQuestions.length}`;
+      document.getElementById('quiz-progress-bar').style.width = `${((state.currentQuestionIndex + 1) / quizQuestions.length) * 100}%`;
+      document.getElementById('question-category').innerText = q.category;
+      document.getElementById('question-text').innerHTML = `<span class="text-indigo-600 font-mono text-xl mr-1">Q${state.currentQuestionIndex + 1}.</span> ${q.question}`;
+      document.getElementById('question-title-tip').innerText = `💡 ${q.title}`;
 
-  // Reset sandbox simulation
-  const resetSandbox = () => {
-    setSlidePos({ x: -45, y: -30 }); // Start far away
-    setOcularMag(10);
-    setMagLevel('low');
-    setFocus(30);
-    setBrightness(50);
-    setIsCracked(false);
-    setHasCompletedMission1(false);
-    setHasCompletedMission2(false);
-    setSandboxMission(1);
-    setSandboxMessage({ text: '任務一：將視野偏上方的標本移到正中央！請動手拖曳載物臺上的「玻片標本」吧！', type: 'info' });
-  };
+      const optionsBox = document.getElementById('quiz-options-box');
+      optionsBox.innerHTML = '';
 
-  useEffect(() => {
-    resetSandbox();
-  }, [microscopeType]);
-
-  // Handle Coarse knob rotation
-  const rotateCoarse = (dir) => {
-    if (isCracked) return;
-    if (magLevel === 'high') {
-      setIsCracked(true);
-      setSandboxMessage({
-        text: `💥 糟糕！在【${totalMagnification}倍】高倍物鏡下旋轉粗調節輪，導致物鏡直接撞擊並壓碎了蓋玻片！高倍下【只能使用細調節輪】！`,
-        type: 'danger'
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = "w-full p-4 rounded-xl border-2 text-left text-sm transition-all duration-150 flex items-start gap-3 border-slate-100 bg-white hover:bg-slate-50 text-slate-700";
+        btn.innerHTML = `<span class="w-5 h-5 rounded-full flex items-center justify-center font-bold text-xs shrink-0 bg-slate-100 text-slate-500">${String.fromCharCode(65 + idx)}</span><span>${opt}</span>`;
+        btn.onclick = () => selectQuizAnswer(idx);
+        optionsBox.appendChild(btn);
       });
-      return;
+
+      document.getElementById('quiz-explanation-box').classList.add('hidden');
+      state.showExplanation = false;
     }
-    setFocus(prev => Math.max(0, Math.min(100, prev + dir * 10)));
-  };
 
-  // Handle Fine knob rotation
-  const rotateFine = (dir) => {
-    if (isCracked) return;
-    setFocus(prev => Math.max(0, Math.min(100, prev + dir * 2)));
-  };
+    function selectQuizAnswer(optIdx) {
+      if (state.showExplanation) return;
+      state.selectedAnswers[state.currentQuestionIndex] = optIdx;
+      state.showExplanation = true;
 
-  // Handle Brightness adjustment
-  const adjustBrightness = (val) => {
-    setBrightness(val);
-  };
+      const q = quizQuestions[state.currentQuestionIndex];
+      const optionsBox = document.getElementById('quiz-options-box');
+      const buttons = optionsBox.getElementsByTagName('button');
 
-  // Quiz calculations
-  const handleAnswerSelect = (qIdx, oIdx) => {
-    setSelectedAnswers({
-      ...selectedAnswers,
-      [qIdx]: oIdx
-    });
-    setShowExplanation(true);
-  };
+      // 著色回饋
+      q.options.forEach((_, idx) => {
+        if (idx === q.correctIndex) {
+          buttons[idx].className = "w-full p-4 rounded-xl border-2 text-left text-sm transition-all duration-150 flex items-start gap-3 border-emerald-500 bg-emerald-50/50 text-emerald-900 font-bold ring-2 ring-emerald-500/20";
+        } else if (idx === optIdx && optIdx !== q.correctIndex) {
+          buttons[idx].className = "w-full p-4 rounded-xl border-2 text-left text-sm transition-all duration-150 flex items-start gap-3 border-rose-300 bg-rose-50/50 text-rose-900";
+        } else {
+          buttons[idx].className = "w-full p-4 rounded-xl border-2 text-left text-sm transition-all duration-150 flex items-start gap-3 border-slate-100 bg-slate-50 text-slate-400 cursor-not-allowed";
+        }
+      });
 
-  const nextQuestion = () => {
-    setShowExplanation(false);
-    if (currentQuestionIndex < questions.length - 1) {
-      setCurrentQuestionIndex(currentQuestionIndex + 1);
-    } else {
-      finishQuiz();
-    }
-  };
-
-  const finishQuiz = () => {
-    setQuizFinished(true);
-    // Categorize mistakes
-    const stats = {
-      '鏡頭與倍率關係': { correct: 0, total: 0 },
-      '視野亮度與調整': { correct: 0, total: 0 },
-      '移動方向判斷': { correct: 0, total: 0 },
-      '操作安全與細節': { correct: 0, total: 0 },
-      '玻片製作與染色': { correct: 0, total: 0 },
-      '構造與功能對應': { correct: 0, total: 0 },
-    };
-
-    questions.forEach((q, idx) => {
-      const isCorrect = selectedAnswers[idx] === q.correctIndex;
-      stats[q.category].total += 1;
-      if (isCorrect) {
-        stats[q.category].correct += 1;
+      // 顯示詳解
+      const title = document.getElementById('quiz-feedback-title');
+      if (optIdx === q.correctIndex) {
+        title.className = "font-extrabold text-emerald-600";
+        title.innerText = "🟢 答對了！非常優秀！";
+      } else {
+        title.className = "font-extrabold text-rose-600";
+        title.innerText = "🔴 選錯了，這是超多人容易踩中的盲區喔！";
       }
-    });
-    setMisconceptionStats(stats);
-  };
+      document.getElementById('quiz-explanation-text').innerText = q.explanation;
+      document.getElementById('quiz-next-btn-text').innerText = state.currentQuestionIndex === quizQuestions.length - 1 ? '觀看會考診斷報告' : '下一題';
+      document.getElementById('quiz-explanation-box').classList.remove('hidden');
+    }
 
-  const restartQuiz = () => {
-    setCurrentQuestionIndex(0);
-    setSelectedAnswers({});
-    setShowExplanation(false);
-    setQuizFinished(false);
-  };
-
-  const getScore = () => {
-    let score = 0;
-    questions.forEach((q, idx) => {
-      if (selectedAnswers[idx] === q.correctIndex) {
-        score += 10;
+    function handleNextQuestion() {
+      if (state.currentQuestionIndex < quizQuestions.length - 1) {
+        state.currentQuestionIndex++;
+        renderQuiz();
+      } else {
+        buildQuizReport();
       }
-    });
-    return score;
-  };
-
-  const getRank = (score) => {
-    if (score === 100) return { title: '會考精熟 A++', color: 'text-emerald-600', desc: '太強了！你已經徹底根治所有顯微鏡迷思，特別是倍率算式與成像，會考生物穩拿分！' };
-    if (score >= 90) return { title: '會考精熟 A+', color: 'text-teal-600', desc: '極度優秀！僅有極少數的小觀念需要微調，複習一下錯題即可！' };
-    if (score >= 80) return { title: '會考精熟 A', color: 'text-cyan-600', desc: '表現精熟！代表你有很棒的顯微鏡基本概念！' };
-    if (score >= 60) return { title: '基礎達標 B++', color: 'text-amber-600', desc: '基本觀念具備，但對於「移動方向」或「總倍率相乘」可能還有點搞混，建議多玩幾遍顯微鏡沙盒！' };
-    return { title: '仍需努力 C', color: 'text-rose-600', desc: '觀念有些混淆喔！別灰心，詳讀下方「精華複習牆」的口訣，然後再次挑戰吧！' };
-  };
-
-  // Simulated view calculation
-  const getSimulatedViewStyle = () => {
-    if (isCracked) return { filter: 'contrast(1.5) blur(1px)' };
-    
-    // Blur based on focus error
-    const focusError = Math.abs(focus - 50);
-    let blurValue = 0;
-    if (magLevel === 'low') {
-      blurValue = focusError > 15 ? (focusError - 15) * 0.3 : 0;
-    } else {
-      blurValue = focusError > 3 ? (focusError - 3) * 0.8 : 0;
     }
 
-    // Brightness style
-    const naturalMagDimness = magLevel === 'high' ? (ocularMag === 15 ? 45 : 30) : (ocularMag === 15 ? 15 : 0);
-    const adjustedLight = brightness - naturalMagDimness;
-    const brightnessFilter = `brightness(${Math.max(15, Math.min(185, adjustedLight * 2)) / 100})`;
-    const opacityFilter = focusError > 35 ? 0.2 : 1;
+    function buildQuizReport() {
+      state.quizFinished = true;
+      document.getElementById('quiz-run-panel').classList.add('hidden');
+      document.getElementById('quiz-report-panel').classList.remove('hidden');
 
-    return {
-      filter: `blur(${blurValue}px) ${brightnessFilter}`,
-      opacity: opacityFilter,
-      transition: 'filter 0.1s ease-out, opacity 0.2s ease'
-    };
-  };
+      // 計算分數
+      let score = 0;
+      let stats = {
+        '鏡頭與倍率關係': { correct: 0, total: 0 },
+        '視野亮度與調整': { correct: 0, total: 0 },
+        '移動方向判斷': { correct: 0, total: 0 },
+        '操作安全與細節': { correct: 0, total: 0 },
+        '玻片製作與染色': { correct: 0, total: 0 },
+        '構造與功能對應': { correct: 0, total: 0 }
+      };
 
-  // Physical Slide Style
-  const getPhysicalSlideStyle = () => {
-    return {
-      transform: `translate(${slidePos.x}px, ${slidePos.y}px)`,
-      transition: 'transform 0.05s ease-out'
-    };
-  };
+      quizQuestions.forEach((q, idx) => {
+        const userAns = state.selectedAnswers[idx];
+        stats[q.category].total++;
+        if (userAns === q.correctIndex) {
+          score += 10;
+          stats[q.category].correct++;
+        }
+      });
 
-  // FOV view calculation based on inversion & REAL zoom factor
-  const getFovImageStyle = () => {
-    // Dynamic Scale Factor based on totalMagnification
-    // Base is 100X -> scale = 1.2
-    // Max is 600X -> scale = 6.0
-    const scale = (totalMagnification / 100) * 1.2;
-    
-    let xOffset = 0;
-    let yOffset = 0;
+      document.getElementById('report-score').innerText = score;
 
-    if (microscopeType === 'compound') {
-      // Compound: Inverted.
-      xOffset = -slidePos.x * (totalMagnification / 100 * 1.2);
-      yOffset = -slidePos.y * (totalMagnification / 100 * 1.2);
-    } else {
-      // Dissecting: Normal.
-      xOffset = slidePos.x * (totalMagnification / 100 * 1.2);
-      yOffset = slidePos.y * (totalMagnification / 100 * 1.2);
-    }
+      // 評語判定
+      let rank = { title: '', color: '', desc: '' };
+      if (score === 100) rank = { title: '會考精熟 A++', color: 'text-emerald-600', desc: '太強了！你已經徹底根治所有顯微鏡迷思，特別是倍率算式與成像，會考生物穩拿分！' };
+      else if (score >= 90) rank = { title: '會考精熟 A+', color: 'text-teal-600', desc: '極度優秀！僅有極少數的小觀念需要微調，複習一下錯題即可！' };
+      else if (score >= 80) rank = { title: '會考精熟 A', color: 'text-cyan-600', desc: '表現精熟！代表你有很棒的顯微鏡基本概念！' };
+      else if (score >= 60) rank = { title: '基礎達標 B++', color: 'text-amber-600', desc: '基本觀念具備，但對於「移動方向」或「總倍率相乘」可能還有點搞混，建議多玩幾遍顯微鏡沙盒！' };
+      else rank = { title: '仍需努力 C', color: 'text-rose-600', desc: '觀念有些混淆喔！別灰心，詳讀右側「精華複習牆」的口訣，然後再次挑戰吧！' };
 
-    return {
-      transform: `translate(${xOffset}px, ${yOffset}px) scale(${scale}) ${microscopeType === 'compound' ? 'rotate(180deg)' : ''}`,
-      transition: 'transform 0.05s ease-out'
-    };
-  };
+      const rTitle = document.getElementById('report-rank-title');
+      rTitle.innerText = `【${rank.title}】`;
+      rTitle.className = `text-lg font-extrabold mt-2 ${rank.color}`;
+      document.getElementById('report-rank-desc').innerText = rank.desc;
 
-  const stageRef = useRef(null);
-
-  return (
-    <div className="min-h-screen bg-slate-50 text-slate-800 font-sans">
-      {/* Header Banner */}
-      <header className="bg-gradient-to-r from-indigo-700 via-purple-700 to-pink-700 text-white py-6 px-4 shadow-md">
-        <div className="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
-          <div>
-            <span className="bg-pink-500 text-xs font-bold uppercase px-2.5 py-1 rounded-full text-white shadow-sm">九年級會考必勝</span>
-            <h1 className="text-2xl md:text-3xl font-extrabold mt-1 tracking-wider">顯微鏡操作與倍率終結者</h1>
-            <p className="text-purple-100 text-sm mt-1">透過真實模擬與迷思檢測，一次釐清「放大倍率 = 目鏡 × 物鏡」與高低倍鏡所有變化！</p>
-          </div>
-          <div className="flex bg-white/10 p-1.5 rounded-xl backdrop-blur-sm border border-white/10">
-            <button
-              onClick={() => setActiveTab('sandbox')}
-              className={`px-4 py-2 rounded-lg font-bold text-sm transition-all duration-200 ${activeTab === 'sandbox' ? 'bg-white text-indigo-900 shadow-md' : 'text-white hover:bg-white/10'}`}
-            >
-              🔬 顯微鏡倍率沙盒
-            </button>
-            <button
-              onClick={() => setActiveTab('quiz')}
-              className={`px-4 py-2 rounded-lg font-bold text-sm transition-all duration-200 ${activeTab === 'quiz' ? 'bg-white text-indigo-900 shadow-md' : 'text-white hover:bg-white/10'}`}
-            >
-              📝 迷思診斷測驗
-            </button>
-            <button
-              onClick={() => setActiveTab('cheatsheet')}
-              className={`px-4 py-2 rounded-lg font-bold text-sm transition-all duration-200 ${activeTab === 'cheatsheet' ? 'bg-white text-indigo-900 shadow-md' : 'text-white hover:bg-white/10'}`}
-            >
-              📌 總複習口訣牆
-            </button>
-          </div>
-        </div>
-      </header>
-
-      <main className="max-w-6xl mx-auto p-4 md:p-6">
+      // 概念掌握度條表渲染
+      const breakdownBox = document.getElementById('report-stats-breakdown');
+      breakdownBox.innerHTML = '';
+      Object.keys(stats).forEach(cat => {
+        const s = stats[cat];
+        const pct = s.total > 0 ? (s.correct / s.total) * 100 : 0;
+        const colorClass = pct === 100 ? 'bg-emerald-500' : pct >= 50 ? 'bg-amber-400' : 'bg-rose-500';
         
-        {/* =======================================================
-            TAB 1: MICROSCOPE SANDBOX (SIMULATION)
-           ======================================================= */}
-        {activeTab === 'sandbox' && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            
-            {/* Control Column Left */}
-            <div className="lg:col-span-4 bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex flex-col gap-5">
-              <div>
-                <h2 className="text-lg font-bold text-slate-800 flex items-center gap-2">
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-indigo-100 text-indigo-600 text-xs font-bold">1</span>
-                  選擇顯微鏡類型
-                </h2>
-                <div className="grid grid-cols-2 gap-2 mt-3">
-                  <button
-                    onClick={() => setMicroscopeType('compound')}
-                    className={`py-3 px-2 rounded-xl border-2 flex flex-col items-center gap-1.5 transition-all text-center ${microscopeType === 'compound' ? 'border-indigo-600 bg-indigo-50/50 text-indigo-900 font-bold' : 'border-slate-100 hover:border-slate-200 text-slate-600'}`}
-                  >
-                    <span className="text-xl">🔬</span>
-                    <span className="text-xs">複式顯微鏡</span>
-                  </button>
-                  <button
-                    onClick={() => setMicroscopeType('dissecting')}
-                    className={`py-3 px-2 rounded-xl border-2 flex flex-col items-center gap-1.5 transition-all text-center ${microscopeType === 'dissecting' ? 'border-indigo-600 bg-indigo-50/50 text-indigo-900 font-bold' : 'border-slate-100 hover:border-slate-200 text-slate-600'}`}
-                  >
-                    <span className="text-xl">🕶️</span>
-                    <span className="text-xs">解剖顯微鏡</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* NEW ADDITION: Ocular Lens Selection */}
-              {microscopeType === 'compound' && (
-                <div>
-                  <h2 className="text-lg font-bold text-slate-800 flex items-center gap-2">
-                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-indigo-100 text-indigo-600 text-xs font-bold">2</span>
-                    目鏡倍率 (Ocular Lens)
-                  </h2>
-                  <div className="grid grid-cols-2 gap-2 mt-2.5">
-                    <button
-                      onClick={() => setOcularMag(10)}
-                      className={`py-2 px-3 rounded-lg border flex items-center justify-center gap-1 transition-all text-xs ${ocularMag === 10 ? 'bg-purple-700 text-white font-bold' : 'bg-slate-50 text-slate-600 hover:bg-slate-100'}`}
-                    >
-                      <span>👁️ 10X 目鏡</span>
-                    </button>
-                    <button
-                      onClick={() => setOcularMag(15)}
-                      className={`py-2 px-3 rounded-lg border flex items-center justify-center gap-1 transition-all text-xs ${ocularMag === 15 ? 'bg-purple-700 text-white font-bold' : 'bg-slate-50 text-slate-600 hover:bg-slate-100'}`}
-                    >
-                      <span>👁️ 15X 目鏡</span>
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {/* Lens & Magnification Selector */}
-              <div>
-                <h2 className="text-lg font-bold text-slate-800 flex items-center gap-2">
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-indigo-100 text-indigo-600 text-xs font-bold">3</span>
-                  物鏡倍率 (Objective)
-                </h2>
-                <div className="grid grid-cols-2 gap-2 mt-2.5">
-                  <button
-                    onClick={() => setMagLevel('low')}
-                    className={`py-2 px-3 rounded-lg border flex items-center justify-center gap-1.5 transition-all text-xs ${magLevel === 'low' ? 'bg-slate-800 text-white font-bold' : 'bg-slate-50 text-slate-600 hover:bg-slate-100'}`}
-                  >
-                    <span>🔴 低倍物鏡</span>
-                    <span className="text-[10px] opacity-75">(10X)</span>
-                  </button>
-                  <button
-                    onClick={() => {
-                      if (!hasCompletedMission1) {
-                        setSandboxMessage({
-                          text: '⚠️ 先不要急著換高倍鏡！請先在低倍鏡下，將標本移到正中央。如果一開始就切換到高倍鏡，標本會飛出視野，找也找不到！',
-                          type: 'warning'
-                        });
-                        return;
-                      }
-                      setMagLevel('high');
-                      setSandboxMission(2);
-                    }}
-                    className={`py-2 px-3 rounded-lg border flex items-center justify-center gap-1.5 transition-all text-xs ${!hasCompletedMission1 ? 'opacity-50 cursor-not-allowed' : ''} ${magLevel === 'high' ? 'bg-blue-600 text-white font-bold' : 'bg-slate-50 text-slate-600 hover:bg-slate-100'}`}
-                  >
-                    <span>🔵 高倍物鏡</span>
-                    <span className="text-[10px] opacity-75">(40X)</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* Physical Stage Control (Interactive Dragging) */}
-              <div>
-                <h2 className="text-lg font-bold text-slate-800 flex items-center gap-2">
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-indigo-100 text-indigo-600 text-xs font-bold">4</span>
-                  載物臺（拖曳玻片）
-                </h2>
-                
-                <div className="relative mt-2.5 h-36 bg-slate-900 rounded-xl overflow-hidden border border-slate-700 flex items-center justify-center">
-                  <div className="absolute inset-0 grid grid-cols-6 grid-rows-4 opacity-10 pointer-events-none">
-                    {[...Array(24)].map((_, i) => <div key={i} className="border border-white"></div>)}
-                  </div>
-                  
-                  <div className="absolute w-20 h-20 rounded-full border border-dashed border-indigo-400/40 pointer-events-none flex items-center justify-center">
-                    <span className="text-[9px] text-indigo-400/40 select-none">物鏡投影圈</span>
-                  </div>
-
-                  <div 
-                    ref={stageRef}
-                    onMouseMove={(e) => { if(e.buttons === 1) handleSlideDrag(e, stageRef); }}
-                    onTouchMove={(e) => handleTouchDrag(e, stageRef)}
-                    className="absolute inset-0 cursor-crosshair flex items-center justify-center"
-                  >
-                    {/* Draggable Slide */}
-                    <div 
-                      style={getPhysicalSlideStyle()}
-                      className={`absolute w-24 h-9 rounded shadow-lg flex items-center justify-between px-2 cursor-grab active:cursor-grabbing border ${isCracked ? 'bg-rose-950/80 border-rose-500' : 'bg-emerald-500/20 border-emerald-400 backdrop-blur-sm'}`}
-                    >
-                      <span className="text-[8px] text-emerald-300 font-bold select-none truncate">草履蟲玻片</span>
-                      
-                      <div className="w-4 h-4 rounded-full bg-white/10 border border-emerald-300 flex items-center justify-center overflow-hidden">
-                        <div className="w-3 h-3 text-emerald-300 scale-90 flex items-center justify-center text-[9px] font-extrabold rotate-180">p</div>
-                      </div>
-                      
-                      <span className="text-[8px] text-emerald-300 font-mono select-none">Slide</span>
-                    </div>
-                  </div>
-
-                  {isCracked && (
-                    <div className="absolute inset-0 bg-rose-950/80 flex items-center justify-center p-4 text-center z-10 backdrop-blur-sm">
-                      <div>
-                        <p className="text-base font-bold">💥 玻片碎裂！</p>
-                        <p className="text-[10px] text-rose-200 mt-0.5">高倍下不能使用粗調節輪！請點擊右下方重新挑戰。</p>
-                      </div>
-                    </div>
-                  )}
-                </div>
-                <div className="flex justify-between items-center mt-2 px-1">
-                  <span className="text-[10px] font-mono text-slate-400">實物坐標: X: {Math.round(slidePos.x)}, Y: {Math.round(slidePos.y)}</span>
-                  <button 
-                    onClick={resetSandbox}
-                    className="text-xs text-indigo-600 hover:text-indigo-800 font-bold hover:underline"
-                  >
-                    🔄 重設玻片
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            {/* Simulated View & Microscope Column Right */}
-            <div className="lg:col-span-8 bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex flex-col md:flex-row gap-6">
-              
-              {/* Left Part: Physical Microscope Outline + Knobs */}
-              <div className="flex-1 flex flex-col items-center justify-between gap-4 border-r border-slate-100 pr-0 md:pr-4">
-                <div className="text-center w-full">
-                  <h3 className="text-sm font-bold text-slate-600">顯微鏡調焦系統</h3>
-                  <p className="text-xs text-slate-400 mt-0.5">高倍鏡下只准調整細調節輪！</p>
-                </div>
-                
-                <div className="relative w-40 h-40 bg-slate-50 rounded-xl border border-slate-100 flex items-center justify-center p-2">
-                  <MicroscopeOutlineSVG className="w-full h-full" isCompound={microscopeType === 'compound'} />
-                </div>
-
-                {/* Knobs controls */}
-                <div className="w-full flex flex-col gap-2">
-                  <div className="bg-slate-50 p-2 rounded-lg border border-slate-100">
-                    <div className="flex justify-between items-center text-[11px]">
-                      <span className="font-bold text-slate-700">粗調節輪 (Coarse)</span>
-                      <span className="text-[9px] text-red-500 font-bold">高倍禁用！</span>
-                    </div>
-                    <div className="grid grid-cols-2 gap-1.5 mt-1.5">
-                      <button
-                        onClick={() => rotateCoarse(-1)}
-                        className="py-1 bg-white hover:bg-slate-100 border text-[10px] font-bold rounded shadow-sm text-slate-700"
-                      >
-                        🔄 向上
-                      </button>
-                      <button
-                        onClick={() => rotateCoarse(1)}
-                        className="py-1 bg-white hover:bg-slate-100 border text-[10px] font-bold rounded shadow-sm text-slate-700"
-                      >
-                        🔄 向下
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="bg-slate-50 p-2 rounded-lg border border-slate-100">
-                    <div className="flex justify-between items-center text-[11px]">
-                      <span className="font-bold text-slate-700">細調節輪 (Fine)</span>
-                      <span className="text-[9px] text-emerald-600 font-bold">微調專用</span>
-                    </div>
-                    <div className="grid grid-cols-2 gap-1.5 mt-1.5">
-                      <button
-                        onClick={() => rotateFine(-1)}
-                        className="py-1 bg-white hover:bg-slate-100 border text-[10px] font-bold rounded shadow-sm text-slate-700"
-                      >
-                        🔍 微調上
-                      </button>
-                      <button
-                        onClick={() => rotateFine(1)}
-                        className="py-1 bg-white hover:bg-slate-100 border text-[10px] font-bold rounded shadow-sm text-slate-700"
-                      >
-                        🔍 微調下
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Right Part: Ocular View Window + MAGNIFICATION FORMULA */}
-              <div className="flex-1 flex flex-col justify-between gap-4">
-                
-                {/* DYNAMIC FORMULA PANEL */}
-                <div className="bg-indigo-950 text-white p-3.5 rounded-2xl flex flex-col gap-1.5 shadow-md border border-indigo-800">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-black text-indigo-300">📐 會考核心公式計算：</span>
-                    <span className="text-[10px] bg-indigo-800 text-white px-1.5 py-0.5 rounded font-mono font-bold">
-                      {microscopeType === 'compound' ? '複式' : '解剖'}
-                    </span>
-                  </div>
-                  
-                  {microscopeType === 'compound' ? (
-                    <div className="flex items-center justify-center gap-1 font-mono text-sm border-t border-indigo-900 pt-2">
-                      <div className="flex flex-col items-center">
-                        <span className="text-[9px] text-slate-400">目鏡倍率</span>
-                        <span className="text-purple-300 font-black">{ocularMag}X</span>
-                      </div>
-                      <span className="text-slate-500 font-bold">×</span>
-                      <div className="flex flex-col items-center">
-                        <span className="text-[9px] text-slate-400">物鏡倍率</span>
-                        <span className="text-sky-300 font-black">{objectiveMag}X</span>
-                      </div>
-                      <span className="text-slate-500 font-bold">=</span>
-                      <div className="flex flex-col items-center bg-indigo-900/60 px-3 py-0.5 rounded-lg border border-indigo-700">
-                        <span className="text-[9px] text-amber-300 font-bold">總放大倍率</span>
-                        <span className="text-amber-400 font-black text-base">{totalMagnification}倍</span>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="text-center font-bold text-xs text-emerald-300 border-t border-indigo-900 pt-2">
-                      解剖顯微鏡通常倍率較小（一般為 10X ~ 40X）
-                    </div>
-                  )}
-                </div>
-
-                {/* Round lens FOV container */}
-                <div className="relative aspect-square w-full max-w-[240px] mx-auto rounded-full border-[10px] border-slate-800 bg-slate-900 overflow-hidden shadow-2xl flex items-center justify-center">
-                  {/* Simulated Image */}
-                  <div 
-                    style={getSimulatedViewStyle()}
-                    className="absolute inset-0 flex items-center justify-center"
-                  >
-                    <div 
-                      style={getFovImageStyle()}
-                      className="w-20 h-20 flex items-center justify-center"
-                    >
-                      {microscopeType === 'compound' ? (
-                        <div className="relative w-full h-full flex items-center justify-center">
-                          <ParameciumSVG className="w-16 h-16 text-blue-400 drop-shadow-md" />
-                          <div className="absolute top-2 right-2 text-[8px] text-indigo-300 font-mono font-bold bg-slate-950/60 px-1 rounded">p標本</div>
-                        </div>
-                      ) : (
-                        <div className="relative w-full h-full flex items-center justify-center">
-                          <GrasshopperSVG className="w-20 h-20 drop-shadow-[2px_4px_5px_rgba(0,0,0,0.6)]" />
-                          <div className="absolute top-2 right-2 text-[8px] text-emerald-300 font-mono font-bold bg-slate-950/60 px-1 rounded">蝗蟲</div>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Dark Vignette Overlay */}
-                  <div className="absolute inset-0 pointer-events-none rounded-full ring-[35px] ring-slate-950/90 ring-inset"></div>
-                  
-                  {/* Focus reference indicator */}
-                  <div className="absolute top-2 left-1/2 transform -translate-x-1/2 bg-slate-950/75 text-[8px] text-indigo-300 px-2 py-0.5 rounded-full border border-indigo-500/30">
-                    焦距對焦度: {isCracked ? '💥 碎裂' : `${focus}%`} (50%最清晰)
-                  </div>
-
-                  {/* Physical Crack graphic if broken */}
-                  {isCracked && (
-                    <svg className="absolute inset-0 w-full h-full pointer-events-none stroke-rose-400 stroke-[1.5]" viewBox="0 0 100 100" fill="none">
-                      <path d="M50,50 L20,30 M50,50 L80,20 M50,50 L40,85 M50,50 L90,65 M40,85 L30,95 M80,20 L85,10" />
-                      <circle cx="50" cy="50" r="3" fill="#FDA4AF" />
-                    </svg>
-                  )}
-                </div>
-
-                {/* Brightness Light Controller */}
-                <div className="bg-slate-50 p-3 rounded-xl border border-slate-100 flex flex-col gap-1.5">
-                  <div className="flex justify-between items-center text-xs">
-                    <span className="font-bold text-slate-700 flex items-center gap-1">
-                      🔆 光圈與反光鏡
-                    </span>
-                    <span className="font-mono text-slate-500 bg-slate-200 px-1.5 py-0.5 rounded text-[10px]">
-                      亮度: {brightness}%
-                    </span>
-                  </div>
-                  <input
-                    type="range"
-                    min="10"
-                    max="100"
-                    value={brightness}
-                    onChange={(e) => adjustBrightness(Number(e.target.value))}
-                    className="w-full h-1 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600"
-                  />
-                </div>
-
-                {isCracked && (
-                  <button
-                    onClick={resetSandbox}
-                    className="w-full py-2 bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs rounded-xl shadow-lg transition-all animate-pulse"
-                  >
-                    🛠️ 重置並更換玻片
-                  </button>
-                )}
-              </div>
-
-            </div>
-
-            {/* Sandbox Mission Guide Banner */}
-            <div className="col-span-12 bg-indigo-50 border-2 border-indigo-100 rounded-2xl p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-              <div className="flex-1">
-                <span className="text-xs bg-indigo-600 text-white font-extrabold px-2.5 py-1 rounded-full">任務指引</span>
-                <p className={`mt-2 text-sm font-bold ${sandboxMessage.type === 'success' ? 'text-emerald-800' : sandboxMessage.type === 'danger' ? 'text-rose-800' : 'text-indigo-900'}`}>
-                  {sandboxMessage.text}
-                </p>
-                
-                {/* Visual Checkpoints */}
-                <div className="flex flex-wrap gap-4 mt-3">
-                  <div className="flex items-center gap-2 text-xs">
-                    <span className={`flex h-4 w-4 items-center justify-center rounded-full text-white ${hasCompletedMission1 ? 'bg-emerald-500' : 'bg-slate-300'}`}>✓</span>
-                    <span className={hasCompletedMission1 ? 'text-slate-600 line-through font-normal' : 'text-slate-700 font-bold'}>
-                      【低倍鏡】將標本移動到視野正中央（推薦100倍或150倍下進行）
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2 text-xs">
-                    <span className={`flex h-4 w-4 items-center justify-center rounded-full text-white ${hasCompletedMission2 ? 'bg-emerald-500' : 'bg-slate-300'}`}>✓</span>
-                    <span className={hasCompletedMission2 ? 'text-slate-600 line-through font-normal' : 'text-slate-700 font-bold'}>
-                      【高倍鏡】調高光圈亮度，並旋轉「細調節輪」至清晰對焦（完美達成400倍或600倍挑戰）
-                    </span>
-                  </div>
-                </div>
-              </div>
-              
-              <button
-                onClick={resetSandbox}
-                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-lg transition-all shadow-sm"
-              >
-                🔄 重置挑戰
-              </button>
-            </div>
-
+        const row = document.createElement('div');
+        row.className = "flex flex-col gap-1";
+        row.innerHTML = `
+          <div class="flex justify-between text-xs font-semibold text-slate-600">
+            <span>${cat}</span>
+            <span>答對率: ${s.correct}/${s.total} (${Math.round(pct)}%)</span>
           </div>
-        )}
+          <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+            <div class="h-full ${colorClass}" style="width: ${pct}%"></div>
+          </div>`;
+        breakdownBox.appendChild(row);
+      });
+    }
 
-        {/* =======================================================
-            TAB 2: DIAGNOSTIC QUIZ
-           ======================================================= */}
-        {activeTab === 'quiz' && (
-          <div className="max-w-3xl mx-auto">
-            {!quizFinished ? (
-              <div className="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-slate-100">
-                {/* Progress bar */}
-                <div className="flex justify-between items-center text-xs text-slate-400 mb-2 font-mono">
-                  <span>進度: {currentQuestionIndex + 1} / {questions.length}</span>
-                  <span>答對加 10 分</span>
-                </div>
-                <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mb-6">
-                  <div 
-                    style={{ width: `${((currentQuestionIndex + 1) / questions.length) * 100}%` }}
-                    className="h-full bg-indigo-600 transition-all duration-300"
-                  ></div>
-                </div>
-
-                {/* Category Badge */}
-                <span className="bg-indigo-100 text-indigo-800 text-xs font-extrabold px-3 py-1 rounded-full">
-                  {questions[currentQuestionIndex].category}
-                </span>
-
-                {/* Question Text */}
-                <h3 className="text-lg font-bold text-slate-800 mt-3 leading-relaxed">
-                  <span className="text-indigo-600 font-mono text-xl mr-1">Q{currentQuestionIndex + 1}.</span> 
-                  {questions[currentQuestionIndex].question}
-                </h3>
-
-                {/* Warning Card for Misconception Category */}
-                <div className="mt-2 text-xs bg-amber-50 text-amber-700 px-3 py-1.5 rounded-lg border border-amber-100 font-medium">
-                  💡 {questions[currentQuestionIndex].title}
-                </div>
-
-                {/* Options List */}
-                <div className="mt-6 flex flex-col gap-3">
-                  {questions[currentQuestionIndex].options.map((option, idx) => {
-                    const isSelected = selectedAnswers[currentQuestionIndex] === idx;
-                    const isCorrect = idx === questions[currentQuestionIndex].correctIndex;
-                    let optionStyle = "border-slate-100 bg-white hover:bg-slate-50 text-slate-700";
-                    
-                    if (showExplanation) {
-                      if (isCorrect) {
-                        optionStyle = "border-emerald-500 bg-emerald-50/50 text-emerald-900 font-bold ring-2 ring-emerald-500/20";
-                      } else if (isSelected && !isCorrect) {
-                        optionStyle = "border-rose-300 bg-rose-50/50 text-rose-900";
-                      } else {
-                        optionStyle = "border-slate-100 bg-slate-50 text-slate-400 cursor-not-allowed";
-                      }
-                    } else if (isSelected) {
-                      optionStyle = "border-indigo-600 bg-indigo-50/50 text-indigo-900 font-bold";
-                    }
-
-                    return (
-                      <button
-                        key={idx}
-                        disabled={showExplanation}
-                        onClick={() => handleAnswerSelect(currentQuestionIndex, idx)}
-                        className={`w-full p-4 rounded-xl border-2 text-left text-sm transition-all duration-150 flex items-start gap-3 ${optionStyle}`}
-                      >
-                        <span className={`w-5 h-5 rounded-full flex items-center justify-center font-bold text-xs shrink-0 ${isSelected ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-500'}`}>
-                          {String.fromCharCode(65 + idx)}
-                        </span>
-                        <span>{option}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Feedback & Detailed Explanation */}
-                {showExplanation && (
-                  <div className="mt-6 p-5 rounded-xl bg-slate-50 border border-slate-200 animate-fadeIn">
-                    <div className="flex items-center gap-2">
-                      {selectedAnswers[currentQuestionIndex] === questions[currentQuestionIndex].correctIndex ? (
-                        <span className="text-emerald-600 font-extrabold flex items-center gap-1">
-                          🟢 答對了！非常優秀！
-                        </span>
-                      ) : (
-                        <span className="text-rose-600 font-extrabold flex items-center gap-1">
-                          🔴 選錯了，這是超多人容易踩中的盲區喔！
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-xs text-slate-600 mt-2 leading-relaxed">
-                      {questions[currentQuestionIndex].explanation}
-                    </p>
-                    <button
-                      onClick={nextQuestion}
-                      className="w-full mt-4 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2"
-                    >
-                      <span>{currentQuestionIndex === questions.length - 1 ? '觀看會考診斷報告' : '下一題'}</span>
-                      <span>➔</span>
-                    </button>
-                  </div>
-                )}
-              </div>
-            ) : (
-              // Quiz Scoreboard & Diagnostic Report
-              <div className="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-slate-100 text-center">
-                <span className="text-3xl">🏆</span>
-                <h3 className="text-xl font-extrabold text-slate-800 mt-2">會考顯微鏡迷思大診斷報告</h3>
-                
-                {/* Score Big Display */}
-                <div className="my-6">
-                  <div className="text-slate-400 text-xs uppercase font-bold tracking-wider">診斷分數</div>
-                  <div className="text-6xl font-black text-indigo-600 mt-1 font-mono">
-                    {getScore()}<span className="text-xl text-slate-400">/100</span>
-                  </div>
-                  <div className={`text-lg font-extrabold mt-2 ${getRank(getScore()).color}`}>
-                    【{getRank(getScore()).title}】
-                  </div>
-                  <p className="text-xs text-slate-500 mt-1 max-w-md mx-auto">
-                    {getRank(getScore()).desc}
-                  </p>
-                </div>
-
-                {/* Diagnostic breakdown by concept */}
-                <div className="text-left mt-6 bg-slate-50 p-5 rounded-2xl border border-slate-100">
-                  <h4 className="text-sm font-bold text-slate-700 flex items-center gap-1.5 border-b pb-2 mb-3">
-                    📊 會考概念掌握度分析：
-                  </h4>
-                  <div className="flex flex-col gap-3">
-                    {Object.keys(misconceptionStats).map((category, idx) => {
-                      const stat = misconceptionStats[category];
-                      const pct = stat.total > 0 ? (stat.correct / stat.total) * 100 : 0;
-                      return (
-                        <div key={idx} className="flex flex-col gap-1">
-                          <div className="flex justify-between text-xs font-semibold text-slate-600">
-                            <span>{category}</span>
-                            <span>答對率: {stat.correct}/{stat.total} ({Math.round(pct)}%)</span>
-                          </div>
-                          <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
-                            <div 
-                              style={{ width: `${pct}%` }} 
-                              className={`h-full ${pct === 100 ? 'bg-emerald-500' : pct >= 50 ? 'bg-amber-400' : 'bg-rose-500'}`}
-                            ></div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3 mt-6">
-                  <button
-                    onClick={restartQuiz}
-                    className="py-3 border-2 border-indigo-100 hover:border-indigo-200 text-indigo-700 font-bold text-sm rounded-xl transition-all"
-                  >
-                    🔄 再測一次
-                  </button>
-                  <button
-                    onClick={() => setActiveTab('cheatsheet')}
-                    className="py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm rounded-xl shadow-md transition-all"
-                  >
-                    📖 去看複習牆
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* =======================================================
-            TAB 3: CHEAT SHEET (INTERACTIVE CARD WALL)
-           ======================================================= */}
-        {activeTab === 'cheatsheet' && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            
-            {/* NEW EXCLUSIVE CARD: Magnification Formula Explanation */}
-            <div className="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 flex flex-col justify-between">
-              <div>
-                <h3 className="text-lg font-bold text-slate-800 flex items-center gap-2 border-b pb-3">
-                  <span className="text-pink-500">📐</span> 顯微鏡放大倍率公式
-                </h3>
-                
-                <div className="mt-4 p-4 rounded-2xl bg-indigo-50 border border-indigo-100 text-center">
-                  <div className="text-[10px] text-indigo-500 uppercase tracking-wider font-extrabold">國中會考必背黃金公式</div>
-                  <div className="text-base font-black text-indigo-900 mt-1">
-                    總放大倍率 = 目鏡倍率 × 物鏡倍率
-                  </div>
-                  <p className="text-[10px] text-indigo-700 mt-2 leading-relaxed">
-                    影像的大小是由<b>目鏡和物鏡共同決定</b>，算式一律使用<b>「相乘」</b>而非相加！
-                  </p>
-                </div>
-
-                <div className="mt-4 space-y-2">
-                  <div className="flex justify-between items-center bg-slate-50 p-2.5 rounded-lg text-xs">
-                    <span className="font-semibold text-slate-700">10X 目鏡 與 10X 物鏡：</span>
-                    <span className="font-mono font-bold text-indigo-600">10 × 10 = 100 倍</span>
-                  </div>
-                  <div className="flex justify-between items-center bg-slate-50 p-2.5 rounded-lg text-xs">
-                    <span className="font-semibold text-slate-700">10X 目鏡 與 40X 物鏡：</span>
-                    <span className="font-mono font-bold text-indigo-600">10 × 40 = 400 倍</span>
-                  </div>
-                  <div className="flex justify-between items-center bg-slate-50 p-2.5 rounded-lg text-xs">
-                    <span className="font-semibold text-slate-700">15X 目鏡 與 40X 物鏡：</span>
-                    <span className="font-mono font-bold text-pink-600">15 × 40 = 600 倍</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-4 p-3 bg-rose-50 rounded-xl border border-rose-100 text-[11px] text-rose-800 leading-relaxed">
-                ⚠️ <b>會考高頻陷阱：</b> 「若放大倍率由 100X 改為 400X，則視野面積變為原本的 1/4 倍？」❌ <b>錯！</b> 放大倍率指的是<b>「長度（或寬度）」</b>被放大的倍數，若長度放大 4 倍，則視野範圍面積會縮小為原本的 <b>1/16</b> 倍，視野內的細胞數量也會急劇變少！
-              </div>
-            </div>
-
-            {/* Compound vs Dissecting Chart Card */}
-            <div className="bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
-              <h3 className="text-lg font-bold text-slate-800 flex items-center gap-2 border-b pb-3">
-                <span>🔄</span> 兩大顯微鏡大比拼 (會考基礎)
-              </h3>
-              
-              <div className="mt-4 overflow-x-auto">
-                <table className="w-full text-left text-xs border-collapse">
-                  <thead>
-                    <tr className="bg-slate-50 border-b border-slate-200">
-                      <th className="p-2 font-bold text-slate-600">比較項目</th>
-                      <th className="p-2 font-bold text-slate-600">複式顯微鏡</th>
-                      <th className="p-2 font-bold text-slate-600">解剖顯微鏡</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100 text-slate-600">
-                    <tr>
-                      <td className="p-2.5 font-bold text-slate-700">成像特點</td>
-                      <td className="p-2.5 text-indigo-600 font-bold">倒立實像（上下左右相反）</td>
-                      <td className="p-2.5 text-emerald-600 font-bold">正立實像（方向與實物相同）</td>
-                    </tr>
-                    <tr>
-                      <td className="p-2.5 font-bold text-slate-700">代表字母</td>
-                      <td className="p-2.5">p ➔ <span className="font-bold underline">d</span> (180度旋轉)</td>
-                      <td className="p-2.5">p ➔ <span className="font-bold underline">p</span> (完全相同)</td>
-                    </tr>
-                    <tr>
-                      <td className="p-2.5 font-bold text-slate-700">放大倍率</td>
-                      <td className="p-2.5 font-bold text-indigo-600">較大 (通常 100x ~ 600x)</td>
-                      <td className="p-2.5 font-bold text-emerald-600">較小 (通常 10x ~ 40x)</td>
-                    </tr>
-                    <tr>
-                      <td className="p-2.5 font-bold text-slate-700">觀察物體</td>
-                      <td className="p-2.5">極細微構造 (須<b>薄而透光</b>)</td>
-                      <td className="p-2.5">立體構造 (肉眼可見但不清)</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            {/* Inverted Movement Rule Card */}
-            <div className="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 flex flex-col justify-between">
-              <div>
-                <h3 className="text-lg font-bold text-slate-800 flex items-center gap-2 border-b pb-3">
-                  <span>🎯</span> 複式顯微鏡：「移動口訣」
-                </h3>
-                
-                <div className="mt-4 p-4 rounded-2xl bg-indigo-50 border border-indigo-100">
-                  <div className="text-center font-black text-indigo-800 text-lg">
-                    「影像偏哪裡，玻片就往哪裡移！」
-                  </div>
-                  <p className="text-xs text-indigo-700 mt-2 leading-relaxed text-center">
-                    很多考生以為要把影像拉回中央，玻片要往相反方向拉。這是致命迷思！
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3 mt-4 text-xs">
-                  <div className="p-3 bg-slate-50 rounded-xl">
-                    <span className="font-bold block text-slate-700">實際狀況：</span>
-                    影像在<span className="text-rose-600 font-bold">左上方</span>
-                  </div>
-                  <div className="p-3 bg-slate-50 rounded-xl">
-                    <span className="font-bold block text-slate-700">操作方法：</span>
-                    玻片往<span className="text-emerald-600 font-bold">左上方</span>移動
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-4 p-3 bg-amber-50 rounded-xl border border-amber-100 text-[11px] text-amber-800 leading-relaxed">
-                ⚠️ <b>解剖顯微鏡「不適用」此口訣！</b>解剖顯微鏡是正立實像，移動方向和正常視覺完全一樣（偏左上就要往右下方拖曳物體拉回中央）。
-              </div>
-            </div>
-
-            {/* Lens Length vs Magnification Card */}
-            <div className="bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
-              <h3 className="text-lg font-bold text-slate-800 flex items-center gap-2 border-b pb-3">
-                <span>🔍</span> 鏡頭長度與倍率關係
-              </h3>
-              
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
-                {/* Ocular */}
-                <div className="p-4 rounded-2xl border border-slate-100 bg-slate-50/50">
-                  <span className="bg-indigo-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">目鏡 (裝在鏡筒上方)</span>
-                  <div className="flex items-center gap-3 mt-3">
-                    <div className="flex flex-col gap-1 items-center">
-                      <div className="w-6 h-12 bg-slate-800 rounded-sm border border-slate-900"></div>
-                      <span className="text-[10px] text-slate-500">長：<b>低倍 (10X)</b></span>
-                    </div>
-                    <div className="flex flex-col gap-1 items-center">
-                      <div className="w-6 h-7 bg-slate-800 rounded-sm border border-slate-900"></div>
-                      <span className="text-[10px] text-slate-500">短：<b>高倍 (15X)</b></span>
-                    </div>
-                  </div>
-                  <p className="text-[11px] text-indigo-900 font-bold mt-2 text-center bg-indigo-50 py-1 rounded">
-                    目鏡越短，倍率越高！
-                  </p>
-                </div>
-
-                {/* Objective */}
-                <div className="p-4 rounded-2xl border border-slate-100 bg-slate-50/50">
-                  <span className="bg-emerald-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">物鏡 (裝在旋轉盤下方)</span>
-                  <div className="flex items-center gap-3 mt-3">
-                    <div className="flex flex-col gap-1 items-center">
-                      <div className="w-6 h-7 bg-slate-800 rounded-sm border border-slate-900"></div>
-                      <span className="text-[10px] text-slate-500">短：<b>低倍 (10X)</b></span>
-                    </div>
-                    <div className="flex flex-col gap-1 items-center">
-                      <div className="w-6 h-12 bg-slate-800 rounded-sm border border-slate-900"></div>
-                      <span className="text-[10px] text-slate-500">長：<b>高倍 (40X)</b></span>
-                    </div>
-                  </div>
-                  <p className="text-[11px] text-emerald-900 font-bold mt-2 text-center bg-emerald-50 py-1 rounded">
-                    物鏡越長，倍率越高！
-                  </p>
-                </div>
-              </div>
-            </div>
-
-          </div>
-        )}
-
-      </main>
-
-      <footer className="bg-slate-800 text-slate-400 py-8 px-4 text-center border-t border-slate-700 mt-12">
-        <div className="max-w-6xl mx-auto">
-          <p className="text-xs">
-            本系統適用於九年級生物科會考總複習。設計參考了教科書中關於倍率計算、構造功能、高低倍鏡對焦調整等核心考點。
-          </p>
-          <p className="text-[10px] text-slate-500 mt-2">
-            © 國中會考生物科複習工具系統．版權所有，僅供教育及非商業用途使用。
-          </p>
-        </div>
-      </footer>
-    </div>
-  );
-}
+    function restartQuiz() {
+      state.currentQuestionIndex = 0;
+      state.selectedAnswers = {};
+      state.showExplanation = false;
+      state.quizFinished = false;
+      document.getElementById('quiz-run-panel').classList.remove('hidden');
+      document.getElementById('quiz-report-panel').classList.add('hidden');
+      renderQuiz();
+    }
+  </script>
+</body>
+</html>
